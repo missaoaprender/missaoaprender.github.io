@@ -1,1 +1,1287 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bigfoot em Família — Ficha de Português (1.º Ciclo) | Projeto "Aprender com o Cinema"</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fontes lúdicas e legíveis para o 1.º Ciclo: Fredoka e Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f0f9ff;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(187, 247, 208, 0.45) 0%, transparent 35%),
+                radial-gradient(circle at 85% 30%, rgba(254, 240, 138, 0.45) 0%, transparent 35%),
+                radial-gradient(circle at 50% 80%, rgba(186, 230, 253, 0.5) 0%, transparent 40%);
+        }
+
+        /* Cartões estilo 1.º Ciclo com borda inferior 3D suave */
+        .kid-card {
+            border-radius: 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-bottom-width: 5px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        /* Botões de escolha múltipla grandes e divertidos */
+        .choice-btn {
+            border-radius: 1.15rem;
+            border: 2px solid #cbd5e1;
+            border-bottom-width: 4px;
+            transition: all 0.16s ease;
+        }
+        .choice-btn:hover {
+            transform: translateY(-2px);
+            border-color: #38bdf8;
+            background-color: #f0f9ff;
+        }
+        .choice-btn:active {
+            transform: translateY(1px);
+            border-bottom-width: 2px;
+        }
+
+        /* Regras otimizadas para impressão em folha A4 */
+        @media print {
+            body {
+                background: #ffffff !important;
+                background-image: none !important;
+                color: #000000 !important;
+                font-size: 10.5pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .kid-card {
+                box-shadow: none !important;
+                border: 1.5px solid #94a3b8 !important;
+                border-bottom-width: 1.5px !important;
+                break-inside: avoid;
+                margin-bottom: 12px !important;
+                padding: 14px !important;
+            }
+            header {
+                background: #15803d !important;
+                color: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            input, select {
+                border: 1px solid #64748b !important;
+                background-color: #f8fafc !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col text-base sm:text-lg">
+
+    <!-- Barra de Progresso e Botões de Ação no Topo -->
+    <div class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-sky-200 shadow-sm no-print">
+        <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 sm:gap-3 flex-grow">
+                <span class="font-display font-bold text-xs sm:text-base text-sky-700 whitespace-nowrap">
+                    🚀 Progresso:
+                </span>
+                <div class="flex-grow bg-slate-200 rounded-full h-4 overflow-hidden p-0.5 border border-slate-300">
+                    <div id="topProgressBar" class="bg-gradient-to-r from-green-500 via-emerald-400 to-yellow-400 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <span id="topProgressLabel" class="font-display font-bold text-xs sm:text-base text-emerald-700 whitespace-nowrap">
+                    0 / 13
+                </span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="resetSheet()"
+                    class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-display font-bold text-xs sm:text-sm px-3 py-2 rounded-xl border-2 border-amber-300 transition cursor-pointer whitespace-nowrap"
+                    title="Limpar respostas e baralhar opções">
+                    🔄 Recomeçar
+                </button>
+                <button type="button" onclick="window.print()"
+                    class="bg-sky-600 hover:bg-sky-700 text-white font-display font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow border-b-2 border-sky-800 transition cursor-pointer whitespace-nowrap">
+                    🖨️ Imprimir / PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cabeçalho Alegre e Colorido -->
+    <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white shadow-lg border-b-8 border-yellow-400">
+        <div class="max-w-4xl mx-auto px-4 py-7 sm:px-6 text-center">
+            <!-- Selo exclusivo do Projeto -->
+            <div class="inline-flex items-center gap-2 bg-white text-slate-900 px-5 py-2 rounded-full shadow-md border-2 border-yellow-400 mb-4">
+                <span class="text-xl">🎬</span>
+                <span class="font-display font-bold text-sm sm:text-base tracking-wide text-teal-800">
+                    Projeto "Aprender com o Cinema"
+                </span>
+            </div>
+
+            <!-- Título Principal -->
+            <h1 class="font-display text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight drop-shadow-sm leading-tight">
+                🐾 Bigfoot em Família — Ficha de Português
+            </h1>
+            <p class="mt-2.5 inline-block bg-orange-500 text-white font-display font-semibold text-sm sm:text-lg px-5 py-1.5 rounded-2xl shadow">
+                Interpretação do Filme • 1.º Ciclo do Ensino Básico
+            </p>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-7 sm:px-6 space-y-8">
+
+        <!-- Cartão 1: Identificação do(a) Aluno(a) -->
+        <section class="kid-card bg-white p-6 shadow-md border-sky-200">
+            <div class="flex items-center gap-2.5 mb-4">
+                <span class="text-2xl">✏️</span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-sky-800">
+                    Identificação do(a) Aluno(a)
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                <div class="sm:col-span-6">
+                    <label for="alunoNome" class="block font-bold text-slate-700 mb-1.5 text-sm sm:text-base">
+                        Nome:
+                    </label>
+                    <input type="text" id="alunoNome" placeholder="Escreve aqui o teu nome..."
+                        class="w-full px-4 py-3 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-base font-semibold bg-sky-50/40">
+                </div>
+                <div class="sm:col-span-3">
+                    <label for="alunoTurma" class="block font-bold text-slate-700 mb-1.5 text-sm sm:text-base">
+                        Ano / Turma:
+                    </label>
+                    <input type="text" id="alunoTurma" placeholder="Ex.: 3.º A"
+                        class="w-full px-4 py-3 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-base font-semibold bg-sky-50/40">
+                </div>
+                <div class="sm:col-span-3">
+                    <label for="alunoData" class="block font-bold text-slate-700 mb-1.5 text-sm sm:text-base">
+                        Data:
+                    </label>
+                    <input type="date" id="alunoData"
+                        class="w-full px-3 py-3 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-base font-semibold bg-sky-50/40">
+                </div>
+            </div>
+        </section>
+
+        <!-- Cartão 2: Ficha Técnica e Sinopse Simples -->
+        <section class="kid-card bg-gradient-to-br from-amber-50 to-yellow-100/80 p-6 shadow-md border-amber-300">
+            <div class="flex items-center gap-2.5 mb-3">
+                <span class="text-2xl">🌲</span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-amber-900">
+                    Recorda a História do Filme
+                </h2>
+            </div>
+            <p class="text-slate-800 leading-relaxed text-base sm:text-lg font-medium mb-4">
+                Depois de regressar à cidade, o <strong>Bigfoot</strong> tornou-se uma figura muito conhecida. Quando descobre que uma <strong>reserva de vida selvagem no Alasca</strong> está ameaçada, decide viajar até lá para usar a sua visibilidade e ajudar a protegê-la. Durante a missão, o Bigfoot desaparece misteriosamente! O seu filho <strong>Adam</strong>, a sua mãe e os amigos animais partem numa grande aventura na autocaravana à sua procura, enfrentando perigos para descobrir o que está realmente a acontecer.
+            </p>
+            <div class="flex flex-wrap gap-2 text-xs sm:text-sm font-bold text-amber-950">
+                <span class="bg-white/90 px-3 py-1.5 rounded-xl border border-amber-300">🎞️ Título original: Bigfoot Family</span>
+                <span class="bg-white/90 px-3 py-1.5 rounded-xl border border-amber-300">🎬 Realização: Jeremy Degruson e Ben Stassen</span>
+                <span class="bg-white/90 px-3 py-1.5 rounded-xl border border-amber-300">⏱️ Duração: 90 minutos</span>
+                <span class="bg-white/90 px-3 py-1.5 rounded-xl border border-amber-300">🌍 Tema: Ambiente, Influência e Cidadania</span>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECÇÃO A — INTERPRETAÇÃO DO FILME (8 Perguntas com 4 opções)        -->
+        <!-- =================================================================== -->
+        <section class="space-y-5">
+            <div class="bg-gradient-to-r from-green-600 to-emerald-600 text-white p-5 rounded-3xl shadow-md border-b-4 border-green-800 flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl bg-white/20 p-2 rounded-2xl">🎬</span>
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-green-100">Secção A</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold">
+                            Interpretação do Filme
+                        </h2>
+                    </div>
+                </div>
+                <span class="bg-yellow-400 text-slate-900 font-display font-bold text-sm px-4 py-1.5 rounded-full">
+                    Carrega na resposta certa!
+                </span>
+            </div>
+
+            <!-- Contentor das 8 Questões baralhadas -->
+            <div id="part1Container" class="space-y-5"></div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECÇÃO B — CONHECIMENTO EXPLÍCITO DA LÍNGUA PORTUGUESA              -->
+        <!-- =================================================================== -->
+        <section class="space-y-6">
+            <div class="bg-gradient-to-r from-sky-600 to-blue-600 text-white p-5 rounded-3xl shadow-md border-b-4 border-sky-800 flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl bg-white/20 p-2 rounded-2xl">📚</span>
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-100">Secção B</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold">
+                            Conhecimento Explícito da Língua
+                        </h2>
+                    </div>
+                </div>
+                <span class="bg-orange-400 text-white font-display font-bold text-sm px-4 py-1.5 rounded-full">
+                    Gramática e Escrita
+                </span>
+            </div>
+
+            <!-- Exercício 1: Identificar Nomes, Adjetivos e Verbos (Palavras baralhadas) -->
+            <div class="kid-card bg-white p-6 shadow-md border-sky-200">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="bg-sky-500 text-white font-display font-bold w-9 h-9 rounded-2xl flex items-center justify-center text-lg shrink-0">1</span>
+                    <h3 class="font-display text-xl sm:text-2xl font-bold text-sky-900">
+                        Caça às Palavras: Nomes, Adjetivos e Verbos
+                    </h3>
+                </div>
+                <p class="text-slate-700 mb-4 font-medium">
+                    Lê a frase sobre o filme e carrega nos botões para classificar cada palavra destacada:
+                </p>
+
+                <!-- Frase em destaque -->
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5 text-center mb-5">
+                    <p class="text-lg sm:text-2xl font-bold text-slate-800 leading-loose">
+                        «O 
+                        <span class="bg-amber-200 text-amber-950 px-2.5 py-1 rounded-xl border border-amber-400">corajoso</span> 
+                        <span class="bg-emerald-200 text-emerald-950 px-2.5 py-1 rounded-xl border border-emerald-400">Adam</span> 
+                        <span class="bg-purple-200 text-purple-950 px-2.5 py-1 rounded-xl border border-purple-400">procurou</span> 
+                        o pai na 
+                        <span class="bg-emerald-200 text-emerald-950 px-2.5 py-1 rounded-xl border border-emerald-400">floresta</span> 
+                        <span class="bg-amber-200 text-amber-950 px-2.5 py-1 rounded-xl border border-amber-400">gelada</span>.»
+                    </p>
+                </div>
+
+                <!-- Grelha das palavras a classificar (ordem baralhada) -->
+                <div id="wordHuntContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- Exercício 2: Retrato das Personagens (Exatamente 2 adjetivos baralhados + justificação numa linha) -->
+            <div class="kid-card bg-white p-6 shadow-md border-orange-200">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="bg-orange-500 text-white font-display font-bold w-9 h-9 rounded-2xl flex items-center justify-center text-lg shrink-0">2</span>
+                    <h3 class="font-display text-xl sm:text-2xl font-bold text-orange-900">
+                        Retrato das Personagens
+                    </h3>
+                </div>
+                <p class="text-slate-700 mb-4 font-medium">
+                    Escolhe uma personagem, seleciona <strong>exatamente 2 adjetivos</strong> que a caracterizam e justifica a tua escolha numa linha:
+                </p>
+
+                <!-- Seleção da Personagem -->
+                <div class="flex flex-wrap items-center gap-3 mb-5">
+                    <span class="font-bold text-slate-700">Personagem escolhida:</span>
+                    <button type="button" id="btnCharAdam" onclick="selectCharacter('Adam')"
+                        class="px-5 py-2.5 rounded-2xl font-display font-bold text-base border-2 border-orange-500 bg-orange-500 text-white shadow cursor-pointer transition">
+                        👦 Adam
+                    </button>
+                    <button type="button" id="btnCharBigfoot" onclick="selectCharacter('Bigfoot')"
+                        class="px-5 py-2.5 rounded-2xl font-display font-bold text-base border-2 border-slate-300 bg-slate-100 text-slate-700 cursor-pointer transition">
+                        🐾 Bigfoot
+                    </button>
+                </div>
+
+                <!-- Etiquetas de Adjetivos Baralhadas -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-bold text-slate-600">Carrega em 2 etiquetas:</span>
+                        <span id="adjBadgeCounter" class="bg-orange-100 text-orange-800 font-display font-bold text-sm px-3 py-1 rounded-full">
+                            0 / 2 escolhidos
+                        </span>
+                    </div>
+                    <div id="adjTagsGrid" class="flex flex-wrap gap-2.5"></div>
+                </div>
+
+                <!-- Justificação numa linha -->
+                <div>
+                    <label for="charSentence" class="block font-bold text-slate-700 mb-1.5 text-sm sm:text-base">
+                        ✏️ Justifica a tua escolha numa frase:
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="charSentence" oninput="onCharacterInputChange()"
+                            placeholder="Ex.: Escolhi 'corajoso' e 'protetor' porque o Adam enfrentou perigos para salvar o pai."
+                            class="flex-grow p-4 rounded-2xl border-2 border-orange-200 focus:border-orange-500 outline-none text-base bg-orange-50/30 font-medium">
+                        <button type="button" id="btnConfirmPortrait" onclick="confirmCharacterPortrait()"
+                            class="no-print bg-orange-500 hover:bg-orange-600 text-white font-display font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow border-b-4 border-orange-700 transition cursor-pointer shrink-0">
+                            Confirmar Resposta ✓
+                        </button>
+                    </div>
+                </div>
+                <div id="portraitFeedback" class="hidden mt-4 p-4 rounded-2xl font-bold text-sm sm:text-base"></div>
+            </div>
+
+            <!-- Exercício 3: Pequeno Jornalista: Notícia Curta (Menus com opções baralhadas) -->
+            <div class="kid-card bg-white p-6 shadow-md border-amber-200">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="bg-amber-500 text-white font-display font-bold w-9 h-9 rounded-2xl flex items-center justify-center text-lg shrink-0">3</span>
+                    <h3 class="font-display text-xl sm:text-2xl font-bold text-amber-900">
+                        📰 Pequeno Jornalista: Notícia Curta
+                    </h3>
+                </div>
+                <p class="text-slate-700 mb-4 font-medium">
+                    Constrói a notícia sobre o filme! Escolhe a opção certa em cada menu e vê a tua notícia ganhar forma:
+                </p>
+
+                <div class="bg-amber-50/70 border-2 border-dashed border-amber-300 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <!-- Título da Notícia -->
+                    <div>
+                        <label for="newsTitle" class="block font-bold text-amber-950 mb-1.5 text-sm sm:text-base">
+                            🗞️ Título da notícia:
+                        </label>
+                        <select id="newsTitle" onchange="updateNewsPreview()"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-white font-semibold text-slate-800 cursor-pointer">
+                        </select>
+                    </div>
+
+                    <!-- Quem? / O quê? / Onde? / Quando? -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="newsWho" class="block font-bold text-amber-950 mb-1.5 text-sm sm:text-base">
+                                👤 Quem?
+                            </label>
+                            <select id="newsWho" onchange="updateNewsPreview()"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-white font-semibold text-slate-800 cursor-pointer">
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="newsWhat" class="block font-bold text-amber-950 mb-1.5 text-sm sm:text-base">
+                                ❓ O quê?
+                            </label>
+                            <select id="newsWhat" onchange="updateNewsPreview()"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-white font-semibold text-slate-800 cursor-pointer">
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="newsWhere" class="block font-bold text-amber-950 mb-1.5 text-sm sm:text-base">
+                                📍 Onde?
+                            </label>
+                            <select id="newsWhere" onchange="updateNewsPreview()"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-white font-semibold text-slate-800 cursor-pointer">
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="newsWhen" class="block font-bold text-amber-950 mb-1.5 text-sm sm:text-base">
+                                🕒 Quando?
+                            </label>
+                            <select id="newsWhen" onchange="updateNewsPreview()"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-amber-200 focus:border-amber-500 outline-none bg-white font-semibold text-slate-800 cursor-pointer">
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Pré-visualização automática da Notícia + Botão Verificar -->
+                    <div class="bg-white rounded-2xl p-4 border-2 border-amber-200 shadow-sm">
+                        <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700">
+                                📰 Pré-visualização da tua notícia:
+                            </span>
+                            <button type="button" onclick="verifyNews()"
+                                class="no-print bg-amber-500 hover:bg-amber-600 text-white font-display font-bold text-xs sm:text-sm px-4 py-1.5 rounded-xl shadow transition cursor-pointer">
+                                Verificar Notícia ✓
+                            </button>
+                        </div>
+                        <p id="newsPreviewTitle" class="font-display font-bold text-lg text-slate-900 mb-1">
+                            (Escolhe o título acima)
+                        </p>
+                        <p id="newsPreviewBody" class="text-slate-700 font-medium text-base leading-relaxed">
+                            Completa as opções acima para veres aqui a tua notícia completa!
+                        </p>
+                        <div id="newsFeedback" class="hidden mt-3 p-3 rounded-xl font-bold text-sm"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exercício 4: Mensagem para Proteger a Natureza (Campo de linha única para apenas 1 frase) -->
+            <div class="kid-card bg-white p-6 shadow-md border-emerald-200">
+                <div class="flex items-center gap-3 mb-3">
+                    <span class="bg-emerald-600 text-white font-display font-bold w-9 h-9 rounded-2xl flex items-center justify-center text-lg shrink-0">4</span>
+                    <h3 class="font-display text-xl sm:text-2xl font-bold text-emerald-900">
+                        🌍 Mensagem para Proteger a Natureza
+                    </h3>
+                </div>
+                <p class="text-slate-700 mb-3 font-medium">
+                    Escreve <strong>apenas uma frase</strong> criativa para convidar todas as pessoas a protegerem os animais e as florestas:
+                </p>
+
+                <input type="text" id="natureMsg" oninput="handleSingleSentenceCheck()"
+                    placeholder="Ex.: Proteger as florestas é cuidar da casa de todos os animais!"
+                    class="w-full p-4 rounded-2xl border-2 border-emerald-200 focus:border-emerald-500 outline-none text-base sm:text-lg font-medium bg-emerald-50/30">
+
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5">
+                    <span class="text-sm text-slate-600 font-semibold">
+                        💡 Dica: Começa com letra maiúscula e termina com um ponto final (.) ou de exclamação (!).
+                    </span>
+                    <span id="sentenceStatusBadge" class="font-display font-bold text-sm px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                        🌱 Escreve 1 frase
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- SECÇÃO C — REFLEXÃO FINAL: A PRINCIPAL MENSAGEM DO FILME            -->
+        <!-- =================================================================== -->
+        <section class="space-y-5">
+            <div class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-5 rounded-3xl shadow-md border-b-4 border-purple-800 flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl bg-white/20 p-2 rounded-2xl">💡</span>
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-purple-100">Secção C • Reflexão Final</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold">
+                            A Principal Mensagem do Filme
+                        </h2>
+                    </div>
+                </div>
+                <span class="bg-yellow-400 text-slate-900 font-display font-bold text-sm px-4 py-1.5 rounded-full">
+                    Escolhe a opção certa!
+                </span>
+            </div>
+
+            <div class="kid-card bg-white p-6 shadow-md border-purple-200">
+                <div class="flex items-start gap-3 mb-4">
+                    <span class="bg-purple-600 text-white font-display font-bold w-9 h-9 rounded-2xl flex items-center justify-center text-lg shrink-0 mt-0.5">
+                        ★
+                    </span>
+                    <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                        Qual consideras ser a principal mensagem do filme «Bigfoot em Família»?
+                    </h3>
+                </div>
+
+                <div id="finalMsgOptions" class="space-y-3"></div>
+                <div id="finalMsgFeedback" class="hidden mt-4 p-4 rounded-2xl font-bold text-sm sm:text-base"></div>
+            </div>
+        </section>
+
+        <!-- Botão Final de Resultado -->
+        <section class="no-print text-center pt-2 pb-4">
+            <button type="button" onclick="showFinalResult()"
+                class="inline-flex items-center gap-3 bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500 hover:from-amber-500 hover:to-orange-600 text-white font-display font-bold text-xl sm:text-2xl px-8 py-4 rounded-3xl shadow-xl border-b-4 border-orange-700 transform hover:-translate-y-0.5 active:translate-y-0 transition cursor-pointer">
+                <span>Ver o meu Resultado ⭐</span>
+            </button>
+        </section>
+
+        <!-- Cartão de Conclusão / Medalha (Oculto até carregar no botão) -->
+        <section id="finalRewardCard" class="hidden kid-card bg-gradient-to-br from-yellow-50 via-amber-50 to-emerald-50 p-6 sm:p-8 shadow-xl border-4 border-yellow-400 text-center space-y-5">
+            <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-yellow-400 text-5xl shadow-lg border-4 border-white mx-auto">
+                🏅
+            </div>
+
+            <div>
+                <span class="inline-block bg-emerald-600 text-white font-display font-bold text-xs uppercase tracking-wider px-4 py-1 rounded-full mb-2">
+                    Projeto "Aprender com o Cinema"
+                </span>
+                <h2 id="rewardTitle" class="font-display text-2xl sm:text-4xl font-bold text-slate-900">
+                    Muitos parabéns!
+                </h2>
+                <p id="rewardSubtitle" class="text-slate-700 font-semibold mt-1 text-base sm:text-lg">
+                    Completaste a ficha de Português sobre o filme «Bigfoot em Família»!
+                </p>
+            </div>
+
+            <!-- Pontuação -->
+            <div class="max-w-md mx-auto bg-white rounded-3xl p-5 border-2 border-amber-300 shadow-sm">
+                <span class="block text-sm font-bold text-slate-500 uppercase">
+                    Acertos nas questões de verificação automática
+                </span>
+                <div id="finalScoreText" class="font-display text-4xl sm:text-5xl font-bold text-emerald-600 my-1">
+                    0 / 19 ⭐
+                </div>
+                <p id="finalEncouragement" class="text-sm font-semibold text-slate-600">
+                    Excelente dedicação!
+                </p>
+            </div>
+
+            <!-- Botões Imprimir / Guardar PDF e Recomeçar -->
+            <div class="no-print pt-2 flex flex-wrap justify-center gap-4">
+                <button type="button" onclick="window.print()"
+                    class="inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-700 text-white font-display font-bold text-lg px-7 py-3.5 rounded-2xl shadow-md border-b-4 border-sky-800 transition cursor-pointer">
+                    <span>Imprimir / Guardar em PDF 🖨️</span>
+                </button>
+                <button type="button" onclick="resetSheet()"
+                    class="inline-flex items-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-900 font-display font-bold text-lg px-6 py-3.5 rounded-2xl shadow-sm border-2 border-amber-300 transition cursor-pointer">
+                    <span>Recomeçar 🔄</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé Exclusivo do Projeto -->
+    <footer class="bg-slate-900 text-white mt-10 border-t-8 border-yellow-400">
+        <div class="max-w-4xl mx-auto px-4 py-6 text-center">
+            <p class="font-display text-lg sm:text-xl font-bold text-yellow-400">
+                🎬 Projeto "Aprender com o Cinema"
+            </p>
+            <p class="text-sm text-slate-300 mt-1">
+                Ficha de Português • Filme «Bigfoot em Família» (1.º Ciclo do Ensino Básico)
+            </p>
+        </div>
+    </footer>
+
+    <!-- Lógica Interativa em JavaScript (Português de Portugal + Algoritmo Fisher-Yates) -->
+    <script>
+        /**
+         * Algoritmo de Fisher-Yates para baralhar aleatoriamente qualquer lista
+         * sem alterar o array original.
+         */
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // 1. Dados da Secção A — 8 Perguntas de Interpretação do Filme (cada uma com 4 opções)
+        const basePart1Questions = [
+            {
+                id: 'p1_q1',
+                number: 1,
+                question: 'Quem são as personagens centrais desta aventura?',
+                options: [
+                    { text: 'O Adam, o pai Bigfoot, a mãe e os amigos animais.', isCorrect: true },
+                    { text: 'Dois astronautas que viajam até à Lua.', isCorrect: false },
+                    { text: 'Um grupo de piratas à procura de um tesouro perdido.', isCorrect: false },
+                    { text: 'Três cientistas que trabalham num submarino.', isCorrect: false }
+                ],
+                feedbackOk: '🌟 Muito bem! São mesmo o Adam, o pai Bigfoot, a mãe e os seus amigos animais!',
+                feedbackTry: '💡 Quase! Lembra-te da família do Bigfoot e dos seus amigos da floresta.'
+            },
+            {
+                id: 'p1_q2',
+                number: 2,
+                question: 'Porque decide o Bigfoot viajar para o Alasca?',
+                options: [
+                    { text: 'Para ajudar a proteger uma reserva de vida selvagem que está ameaçada.', isCorrect: true },
+                    { text: 'Para aprender a fazer surf nas ondas do mar.', isCorrect: false },
+                    { text: 'Para comprar uma casa nova longe da família.', isCorrect: false },
+                    { text: 'Para participar num concurso de culinária.', isCorrect: false }
+                ],
+                feedbackOk: '🌲 Isso mesmo! Ele viaja para o Alasca para defender a reserva de vida selvagem ameaçada!',
+                feedbackTry: '💡 Pensa na reserva natural do Alasca que estava em perigo e precisava de apoio.'
+            },
+            {
+                id: 'p1_q3',
+                number: 3,
+                question: 'O que acontece ao Bigfoot durante a sua missão no Alasca?',
+                options: [
+                    { text: 'Desaparece misteriosamente, levando a família a partir à sua procura.', isCorrect: true },
+                    { text: 'Ganha uma medalha de ouro e regressa logo a casa.', isCorrect: false },
+                    { text: 'Adormece numa gruta durante todo o inverno.', isCorrect: false },
+                    { text: 'Decide abrir uma escola de música na montanha.', isCorrect: false }
+                ],
+                feedbackOk: '🐾 Acertaste! O Bigfoot desaparece misteriosamente e o Adam e a família vão procurá-lo!',
+                feedbackTry: '💡 Recorda o motivo que levou o Adam e a mãe a viajarem de autocaravana para o Alasca.'
+            },
+            {
+                id: 'p1_q4',
+                number: 4,
+                question: 'Que qualidades demonstra o Adam ao longo de toda a história?',
+                options: [
+                    { text: 'Coragem, persistência, preocupação com o pai e cooperação.', isCorrect: true },
+                    { text: 'Preguiça e medo de sair de casa.', isCorrect: false },
+                    { text: 'Egoísmo e vontade de estar sempre sozinho.', isCorrect: false },
+                    { text: 'Desinteresse pelos problemas da natureza.', isCorrect: false }
+                ],
+                feedbackOk: '💛 Fantástico! O Adam mostra muita coragem, amor pelo pai e espírito de entreajuda!',
+                feedbackTry: '💡 Observa como o Adam nunca desiste de ajudar o pai e os seus amigos.'
+            },
+            {
+                id: 'p1_q5',
+                number: 5,
+                question: 'De que forma a fama do Bigfoot influencia os acontecimentos?',
+                options: [
+                    { text: 'Permite chamar a atenção de muitas pessoas para defender a causa ambiental.', isCorrect: true },
+                    { text: 'Não serve para nada porque ninguém o conhece.', isCorrect: false },
+                    { text: 'Serve apenas para ele tirar fotografias sozinho na cidade.', isCorrect: false },
+                    { text: 'Faz com que os animais fiquem com medo dele.', isCorrect: false }
+                ],
+                feedbackOk: '📣 Muito bem! Como é conhecido, o Bigfoot consegue mobilizar muitas pessoas para proteger a natureza!',
+                feedbackTry: '💡 Pensa no que acontece quando uma pessoa famosa usa a sua voz para defender uma boa causa.'
+            },
+            {
+                id: 'p1_q6',
+                number: 6,
+                question: 'Porque é importante procurar provas antes de acreditar numa informação?',
+                options: [
+                    { text: 'Porque uma mensagem pode ser enganadora e verificar ajuda a tomar decisões informadas.', isCorrect: true },
+                    { text: 'Porque todos os vídeos na internet são sempre verdadeiros.', isCorrect: false },
+                    { text: 'Porque não precisamos de pensar no que vemos na televisão.', isCorrect: false },
+                    { text: 'Porque procurar provas faz perder demasiado tempo.', isCorrect: false }
+                ],
+                feedbackOk: '🔍 Excelente! Verificar e procurar provas ajuda-nos a não cair em enganos!',
+                feedbackTry: '💡 Lembra-te: antes de acreditar, devemos sempre parar, pensar e verificar!'
+            },
+            {
+                id: 'p1_q7',
+                number: 7,
+                question: 'Quais destes valores estão muito presentes no filme?',
+                options: [
+                    { text: 'A cooperação, a coragem, a amizade e a proteção da natureza.', isCorrect: true },
+                    { text: 'Deitar lixo no chão da floresta e poluir os rios.', isCorrect: false },
+                    { text: 'Discutir sem ouvir a opinião dos amigos.', isCorrect: false },
+                    { text: 'Desistir logo quando surge o primeiro obstáculo.', isCorrect: false }
+                ],
+                feedbackOk: '🌍 Bravo! Trabalhar em equipa (cooperação) e proteger a natureza são valores fundamentais do filme!',
+                feedbackTry: '💡 Pensa nas boas atitudes que a família e os animais têm juntos pela floresta.'
+            },
+            {
+                id: 'p1_q8',
+                number: 8,
+                question: 'Como viajam o Adam, a mãe e os amigos animais até ao Alasca para procurar o Bigfoot?',
+                options: [
+                    { text: 'Numa autocaravana, atravessando longas estradas e enfrentando vários perigos.', isCorrect: true },
+                    { text: 'Num foguetão espacial até ao polo norte.', isCorrect: false },
+                    { text: 'A nadar pelo oceano com a ajuda de golfinhos.', isCorrect: false },
+                    { text: 'De comboio de alta velocidade até ao deserto.', isCorrect: false }
+                ],
+                feedbackOk: '🚐 Muito bem! Eles partem numa grande aventura na autocaravana da família!',
+                feedbackTry: '💡 Recorda o veículo onde o Adam, a mãe e o guaxinim viajam juntos.'
+            }
+        ];
+
+        let renderedPart1Questions = [];
+        const part1Answers = {};
+
+        // 2. Dados da Secção B — Exercício 1 (Caça às Palavras)
+        const baseWordHuntItems = [
+            { id: 'wh_adam', word: 'Adam', colorClass: 'bg-emerald-100 border-emerald-400 text-emerald-950', correct: 'Nome' },
+            { id: 'wh_corajoso', word: 'corajoso', colorClass: 'bg-amber-100 border-amber-400 text-amber-950', correct: 'Adjetivo' },
+            { id: 'wh_procurou', word: 'procurou', colorClass: 'bg-purple-100 border-purple-400 text-purple-950', correct: 'Verbo' },
+            { id: 'wh_floresta', word: 'floresta', colorClass: 'bg-emerald-100 border-emerald-400 text-emerald-950', correct: 'Nome' },
+            { id: 'wh_gelada', word: 'gelada', colorClass: 'bg-amber-100 border-amber-400 text-amber-950', correct: 'Adjetivo' }
+        ];
+        const wordHuntAnswers = {};
+
+        // 3. Dados da Secção B — Exercício 2 (Retrato das Personagens - Exatamente 2 adjetivos)
+        const baseCharacterAdjectives = [
+            'corajoso', 'amigo', 'protetor', 'curioso',
+            'divertido', 'persistente', 'carinhoso', 'aventureiro'
+        ];
+        let chosenCharacter = 'Adam';
+        const chosenAdjectives = new Set();
+        let portraitConfirmed = false;
+
+        // 4. Dados da Secção B — Exercício 3 (Pequeno Jornalista: Notícia Curta)
+        const newsFieldsConfig = [
+            {
+                id: 'newsTitle',
+                placeholder: '-- Seleciona o título mais adequado --',
+                correct: 'Mistério no Alasca: Bigfoot desaparece durante missão ambiental!',
+                options: [
+                    'Mistério no Alasca: Bigfoot desaparece durante missão ambiental!',
+                    'Bigfoot vence torneio de futebol na praia',
+                    'Abertura de uma nova loja de gelados na cidade'
+                ]
+            },
+            {
+                id: 'newsWho',
+                placeholder: '-- Escolhe quem --',
+                correct: 'O famoso Bigfoot',
+                options: [
+                    'O famoso Bigfoot',
+                    'O piloto do avião',
+                    'Um carteiro da cidade'
+                ]
+            },
+            {
+                id: 'newsWhat',
+                placeholder: '-- Escolhe o que aconteceu --',
+                correct: 'desapareceu misteriosamente enquanto defendia a natureza',
+                options: [
+                    'desapareceu misteriosamente enquanto defendia a natureza',
+                    'foi passar férias num hotel de luxo',
+                    'perdeu as chaves da autocaravana no jardim'
+                ]
+            },
+            {
+                id: 'newsWhere',
+                placeholder: '-- Escolhe onde --',
+                correct: 'numa reserva de vida selvagem no Alasca',
+                options: [
+                    'numa reserva de vida selvagem no Alasca',
+                    'num estádio de desporto',
+                    'numa ilha deserta tropical'
+                ]
+            },
+            {
+                id: 'newsWhen',
+                placeholder: '-- Escolhe quando --',
+                correct: 'durante a sua missão de proteção ambiental',
+                options: [
+                    'durante a sua missão de proteção ambiental',
+                    'no dia do seu aniversário',
+                    'durante uma festa na escola'
+                ]
+            }
+        ];
+
+        // 5. Dados da Secção C — Principal Mensagem do Filme (4 opções baralhadas)
+        const baseFinalMessageOptions = [
+            { text: 'Devemos proteger a natureza em equipa e verificar sempre a verdade antes de acreditar em tudo o que vemos.', isCorrect: true },
+            { text: 'Apenas as pessoas muito famosas conseguem cuidar dos animais e das florestas.', isCorrect: false },
+            { text: 'Devemos acreditar imediatamente em todas as notícias e vídeos sem procurar provas.', isCorrect: false },
+            { text: 'A exploração sem regras das florestas não traz problemas para os animais.', isCorrect: false }
+        ];
+        let renderedFinalMessageOptions = [];
+        let finalMessageAnswer = null;
+
+        // Renderizar Secção A (8 Questões com opções baralhadas via Fisher-Yates)
+        function renderPart1() {
+            const container = document.getElementById('part1Container');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            renderedPart1Questions = basePart1Questions.map(q => ({
+                ...q,
+                shuffledOptions: shuffleArray(q.options)
+            }));
+
+            renderedPart1Questions.forEach((q) => {
+                const card = document.createElement('div');
+                card.className = 'kid-card bg-white p-6 shadow-md border-emerald-200';
+
+                const buttonsHtml = q.shuffledOptions.map((opt, idx) => `
+                    <button type="button" id="${q.id}_btn_${idx}" onclick="selectMcOption('${q.id}', ${idx})"
+                        class="choice-btn w-full text-left p-4 bg-white flex items-center gap-3.5 cursor-pointer">
+                        <span id="${q.id}_badge_${idx}" class="w-9 h-9 rounded-xl bg-sky-100 text-sky-800 font-display font-bold flex items-center justify-center shrink-0">
+                            ${letters[idx]}
+                        </span>
+                        <span class="font-semibold text-slate-800 text-base sm:text-lg leading-snug">${opt.text}</span>
+                    </button>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="bg-emerald-600 text-white font-display font-bold w-9 h-9 rounded-2xl flex items-center justify-center text-lg shrink-0 mt-0.5">
+                            ${q.number}
+                        </span>
+                        <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                            ${q.question}
+                        </h3>
+                    </div>
+                    <div class="space-y-3">${buttonsHtml}</div>
+                    <div id="${q.id}_feedback" class="hidden mt-4 p-4 rounded-2xl font-bold text-sm sm:text-base"></div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function selectMcOption(qId, selectedIndex) {
+            const qObj = renderedPart1Questions.find(item => item.id === qId);
+            part1Answers[qId] = selectedIndex;
+
+            for (let i = 0; i < qObj.shuffledOptions.length; i++) {
+                const btn = document.getElementById(`${qId}_btn_${i}`);
+                const badge = document.getElementById(`${qId}_badge_${i}`);
+                btn.className = 'choice-btn w-full text-left p-4 bg-white flex items-center gap-3.5 cursor-pointer';
+                badge.className = 'w-9 h-9 rounded-xl bg-sky-100 text-sky-800 font-display font-bold flex items-center justify-center shrink-0';
+            }
+
+            const chosenBtn = document.getElementById(`${qId}_btn_${selectedIndex}`);
+            const chosenBadge = document.getElementById(`${qId}_badge_${selectedIndex}`);
+            const fbBox = document.getElementById(`${qId}_feedback`);
+            fbBox.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'border-emerald-300', 'bg-amber-100', 'text-amber-900', 'border-amber-300', 'border-2');
+
+            if (qObj.shuffledOptions[selectedIndex].isCorrect) {
+                chosenBtn.className = 'choice-btn w-full text-left p-4 bg-emerald-50 border-emerald-500 flex items-center gap-3.5 cursor-pointer';
+                chosenBadge.className = 'w-9 h-9 rounded-xl bg-emerald-600 text-white font-display font-bold flex items-center justify-center shrink-0';
+                fbBox.classList.add('bg-emerald-100', 'text-emerald-900', 'border-2', 'border-emerald-300');
+                fbBox.textContent = qObj.feedbackOk;
+            } else {
+                chosenBtn.className = 'choice-btn w-full text-left p-4 bg-amber-50 border-amber-500 flex items-center gap-3.5 cursor-pointer';
+                chosenBadge.className = 'w-9 h-9 rounded-xl bg-amber-500 text-white font-display font-bold flex items-center justify-center shrink-0';
+                fbBox.classList.add('bg-amber-100', 'text-amber-900', 'border-2', 'border-amber-300');
+                fbBox.textContent = qObj.feedbackTry;
+            }
+
+            updateProgress();
+        }
+
+        // Renderizar Secção B — Exercício 1 (Caça às Palavras baralhada)
+        function renderWordHunt() {
+            const container = document.getElementById('wordHuntContainer');
+            container.innerHTML = '';
+            const classes = ['Nome', 'Adjetivo', 'Verbo'];
+            const shuffledWords = shuffleArray(baseWordHuntItems);
+
+            shuffledWords.forEach((item) => {
+                const box = document.createElement('div');
+                box.className = 'p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70 flex flex-col justify-between';
+
+                const btnsHtml = classes.map(cls => `
+                    <button type="button" id="${item.id}_cls_${cls}" onclick="classifyWord('${item.id}', '${cls}')"
+                        class="flex-1 py-2 px-2 rounded-xl border-2 border-slate-300 bg-white text-slate-700 font-bold text-xs sm:text-sm hover:border-sky-400 transition cursor-pointer">
+                        ${cls}
+                    </button>
+                `).join('');
+
+                box.innerHTML = `
+                    <div class="text-center mb-3">
+                        <span class="inline-block px-3.5 py-1 rounded-xl border-2 font-display font-bold text-lg ${item.colorClass}">
+                            ${item.word}
+                        </span>
+                    </div>
+                    <div class="flex gap-1.5">${btnsHtml}</div>
+                    <p id="${item.id}_fb" class="hidden mt-2 text-center text-xs sm:text-sm font-bold"></p>
+                `;
+
+                container.appendChild(box);
+            });
+        }
+
+        function classifyWord(itemId, chosenClass) {
+            const itemObj = baseWordHuntItems.find(w => w.id === itemId);
+            wordHuntAnswers[itemId] = chosenClass;
+            const classes = ['Nome', 'Adjetivo', 'Verbo'];
+
+            classes.forEach(cls => {
+                const b = document.getElementById(`${itemId}_cls_${cls}`);
+                b.className = 'flex-1 py-2 px-2 rounded-xl border-2 border-slate-300 bg-white text-slate-700 font-bold text-xs sm:text-sm hover:border-sky-400 transition cursor-pointer';
+            });
+
+            const activeBtn = document.getElementById(`${itemId}_cls_${chosenClass}`);
+            const fb = document.getElementById(`${itemId}_fb`);
+            fb.classList.remove('hidden', 'text-emerald-700', 'text-amber-700');
+
+            if (chosenClass === itemObj.correct) {
+                activeBtn.className = 'flex-1 py-2 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer';
+                fb.classList.add('text-emerald-700');
+                fb.textContent = `✅ Certo! É um ${itemObj.correct}.`;
+            } else {
+                activeBtn.className = 'flex-1 py-2 px-2 rounded-xl border-2 border-amber-500 bg-amber-500 text-white font-bold text-xs sm:text-sm shadow-sm cursor-pointer';
+                fb.classList.add('text-amber-700');
+                fb.textContent = `💡 Tenta outra vez!`;
+            }
+
+            updateProgress();
+        }
+
+        // Renderizar Secção B — Exercício 2 (Exatamente 2 adjetivos baralhados)
+        function renderCharacterAdjectives() {
+            const grid = document.getElementById('adjTagsGrid');
+            grid.innerHTML = '';
+            const shuffledAdjs = shuffleArray(baseCharacterAdjectives);
+
+            shuffledAdjs.forEach(adj => {
+                const tag = document.createElement('button');
+                tag.type = 'button';
+                tag.textContent = adj;
+                tag.className = 'px-4 py-2 rounded-2xl border-2 border-orange-200 bg-orange-50/60 text-slate-800 font-bold text-sm sm:text-base hover:border-orange-400 transition cursor-pointer';
+                tag.onclick = () => toggleCharacterAdj(adj, tag);
+                grid.appendChild(tag);
+            });
+        }
+
+        function selectCharacter(name) {
+            chosenCharacter = name;
+            const btnAdam = document.getElementById('btnCharAdam');
+            const btnBigfoot = document.getElementById('btnCharBigfoot');
+
+            if (name === 'Adam') {
+                btnAdam.className = 'px-5 py-2.5 rounded-2xl font-display font-bold text-base border-2 border-orange-500 bg-orange-500 text-white shadow cursor-pointer transition';
+                btnBigfoot.className = 'px-5 py-2.5 rounded-2xl font-display font-bold text-base border-2 border-slate-300 bg-slate-100 text-slate-700 cursor-pointer transition';
+            } else {
+                btnBigfoot.className = 'px-5 py-2.5 rounded-2xl font-display font-bold text-base border-2 border-orange-500 bg-orange-500 text-white shadow cursor-pointer transition';
+                btnAdam.className = 'px-5 py-2.5 rounded-2xl font-display font-bold text-base border-2 border-slate-300 bg-slate-100 text-slate-700 cursor-pointer transition';
+            }
+            if (portraitConfirmed) {
+                resetPortraitConfirmation();
+            }
+        }
+
+        function toggleCharacterAdj(adj, btn) {
+            if (chosenAdjectives.has(adj)) {
+                chosenAdjectives.delete(adj);
+                btn.className = 'px-4 py-2 rounded-2xl border-2 border-orange-200 bg-orange-50/60 text-slate-800 font-bold text-sm sm:text-base hover:border-orange-400 transition cursor-pointer';
+            } else {
+                if (chosenAdjectives.size >= 2) {
+                    showKidToast('Só podes escolher 2 adjetivos! Carrega num dos escolhidos se quiseres trocar.');
+                    return;
+                }
+                chosenAdjectives.add(adj);
+                btn.className = 'px-4 py-2 rounded-2xl border-2 border-orange-600 bg-orange-500 text-white font-display font-bold text-sm sm:text-base shadow cursor-pointer transition';
+            }
+            document.getElementById('adjBadgeCounter').textContent = `${chosenAdjectives.size} / 2 escolhidos`;
+            if (portraitConfirmed) {
+                resetPortraitConfirmation();
+            }
+            updateProgress();
+        }
+
+        function onCharacterInputChange() {
+            if (portraitConfirmed) {
+                resetPortraitConfirmation();
+            }
+            updateProgress();
+        }
+
+        function resetPortraitConfirmation() {
+            portraitConfirmed = false;
+            const btn = document.getElementById('btnConfirmPortrait');
+            btn.textContent = 'Confirmar Resposta ✓';
+            btn.className = 'no-print bg-orange-500 hover:bg-orange-600 text-white font-display font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow border-b-4 border-orange-700 transition cursor-pointer shrink-0';
+            document.getElementById('portraitFeedback').classList.add('hidden');
+            updateProgress();
+        }
+
+        function confirmCharacterPortrait() {
+            const sentence = document.getElementById('charSentence').value.trim();
+            const fb = document.getElementById('portraitFeedback');
+            fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'border-emerald-300', 'bg-amber-100', 'text-amber-900', 'border-amber-300', 'border-2');
+
+            if (!chosenCharacter || chosenAdjectives.size !== 2 || sentence.length < 3) {
+                portraitConfirmed = false;
+                fb.classList.add('bg-amber-100', 'text-amber-900', 'border-2', 'border-amber-300');
+                if (chosenAdjectives.size !== 2 && sentence.length < 3) {
+                    fb.textContent = '💡 Antes de confirmar, escolhe exatamente 2 adjetivos e escreve uma frase a justificar!';
+                } else if (chosenAdjectives.size !== 2) {
+                    fb.textContent = `💡 Faltam adjetivos! Tens de escolher exatamente 2 adjetivos (escolheste ${chosenAdjectives.size} de 2).`;
+                } else {
+                    fb.textContent = '💡 Escreve uma pequena frase a justificar os 2 adjetivos que escolheste!';
+                }
+                updateProgress();
+                return;
+            }
+
+            portraitConfirmed = true;
+            const adjsArray = Array.from(chosenAdjectives);
+            const btn = document.getElementById('btnConfirmPortrait');
+            btn.textContent = 'Resposta Confirmada ✅';
+            btn.className = 'no-print bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow border-b-4 border-emerald-800 transition cursor-pointer shrink-0';
+
+            fb.classList.add('bg-emerald-100', 'text-emerald-900', 'border-2', 'border-emerald-300');
+            fb.textContent = `🌟 Resposta assumida! Caracterizaste o ${chosenCharacter} como «${adjsArray[0]}» e «${adjsArray[1]}».`;
+            updateProgress();
+        }
+
+        // Renderizar Secção B — Exercício 3 (Menus do Pequeno Jornalista com opções baralhadas)
+        function renderNewsSelects() {
+            newsFieldsConfig.forEach(field => {
+                const selectEl = document.getElementById(field.id);
+                selectEl.innerHTML = `<option value="">${field.placeholder}</option>`;
+                const shuffledOpts = shuffleArray(field.options);
+
+                shuffledOpts.forEach(opt => {
+                    const optionEl = document.createElement('option');
+                    optionEl.value = opt;
+                    optionEl.textContent = opt;
+                    selectEl.appendChild(optionEl);
+                });
+            });
+        }
+
+        function updateNewsPreview() {
+            const title = document.getElementById('newsTitle').value;
+            const who = document.getElementById('newsWho').value;
+            const what = document.getElementById('newsWhat').value;
+            const where = document.getElementById('newsWhere').value;
+            const when = document.getElementById('newsWhen').value;
+
+            document.getElementById('newsPreviewTitle').textContent = title || '(Escolhe o título acima)';
+
+            if (who || what || where || when) {
+                const whoTxt = who || '[Quem?]';
+                const whatTxt = what || '[O quê?]';
+                const whereTxt = where || '[Onde?]';
+                const whenTxt = when || '[Quando?]';
+                document.getElementById('newsPreviewBody').textContent = `${whoTxt} ${whatTxt}, ${whereTxt}, ${whenTxt}.`;
+            } else {
+                document.getElementById('newsPreviewBody').textContent = 'Completa as opções acima para veres aqui a tua notícia completa!';
+            }
+
+            updateProgress();
+        }
+
+        function verifyNews() {
+            let allFilled = true;
+            let correctCount = 0;
+
+            newsFieldsConfig.forEach(field => {
+                const val = document.getElementById(field.id).value;
+                if (!val) allFilled = false;
+                if (val === field.correct) correctCount++;
+            });
+
+            const fb = document.getElementById('newsFeedback');
+            fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-amber-100', 'text-amber-900');
+
+            if (!allFilled) {
+                fb.classList.add('bg-amber-100', 'text-amber-900');
+                fb.textContent = '💡 Seleciona primeiro todas as 5 partes da notícia antes de verificar!';
+                return;
+            }
+
+            if (correctCount === newsFieldsConfig.length) {
+                fb.classList.add('bg-emerald-100', 'text-emerald-900');
+                fb.textContent = '🌟 Excelente trabalho, jornalista! Todas as partes da notícia estão corretas!';
+            } else {
+                fb.classList.add('bg-amber-100', 'text-amber-900');
+                fb.textContent = `📰 Acertaste em ${correctCount} de ${newsFieldsConfig.length} partes. Revê as opções que não pertencem à história do filme!`;
+            }
+        }
+
+        // Secção B — Exercício 4 (Mensagem para Proteger a Natureza - Apenas uma frase)
+        function handleSingleSentenceCheck() {
+            const val = document.getElementById('natureMsg').value.trim();
+            const badge = document.getElementById('sentenceStatusBadge');
+
+            if (!val) {
+                badge.textContent = '🌱 Escreve 1 frase';
+                badge.className = 'font-display font-bold text-sm px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+            } else {
+                const sentenceEndings = val.match(/[.!?]+(?=\s+\S)/g);
+                if (sentenceEndings && sentenceEndings.length >= 1) {
+                    badge.textContent = '⚠️ Escreve apenas uma frase!';
+                    badge.className = 'font-display font-bold text-sm px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+                } else {
+                    badge.textContent = '✅ Frase registada!';
+                    badge.className = 'font-display font-bold text-sm px-4 py-1.5 rounded-full bg-emerald-600 text-white border border-emerald-700';
+                }
+            }
+            updateProgress();
+        }
+
+        // Renderizar Secção C — Principal Mensagem do Filme (4 opções baralhadas)
+        function renderFinalMessage() {
+            const container = document.getElementById('finalMsgOptions');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            renderedFinalMessageOptions = shuffleArray(baseFinalMessageOptions);
+
+            renderedFinalMessageOptions.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `fmsg_btn_${idx}`;
+                btn.className = 'choice-btn w-full text-left p-4 bg-white flex items-center gap-3.5 cursor-pointer';
+                btn.onclick = () => selectFinalMessageOption(idx);
+
+                btn.innerHTML = `
+                    <span id="fmsg_badge_${idx}" class="w-9 h-9 rounded-xl bg-purple-100 text-purple-800 font-display font-bold flex items-center justify-center shrink-0">
+                        ${letters[idx]}
+                    </span>
+                    <span class="font-semibold text-slate-800 text-base sm:text-lg leading-snug">${opt.text}</span>
+                `;
+
+                container.appendChild(btn);
+            });
+        }
+
+        function selectFinalMessageOption(selectedIndex) {
+            finalMessageAnswer = selectedIndex;
+
+            for (let i = 0; i < renderedFinalMessageOptions.length; i++) {
+                const btn = document.getElementById(`fmsg_btn_${i}`);
+                const badge = document.getElementById(`fmsg_badge_${i}`);
+                btn.className = 'choice-btn w-full text-left p-4 bg-white flex items-center gap-3.5 cursor-pointer';
+                badge.className = 'w-9 h-9 rounded-xl bg-purple-100 text-purple-800 font-display font-bold flex items-center justify-center shrink-0';
+            }
+
+            const chosenBtn = document.getElementById(`fmsg_btn_${selectedIndex}`);
+            const chosenBadge = document.getElementById(`fmsg_badge_${selectedIndex}`);
+            const fb = document.getElementById('finalMsgFeedback');
+            fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'border-emerald-300', 'bg-amber-100', 'text-amber-900', 'border-amber-300', 'border-2');
+
+            if (renderedFinalMessageOptions[selectedIndex].isCorrect) {
+                chosenBtn.className = 'choice-btn w-full text-left p-4 bg-emerald-50 border-emerald-500 flex items-center gap-3.5 cursor-pointer';
+                chosenBadge.className = 'w-9 h-9 rounded-xl bg-emerald-600 text-white font-display font-bold flex items-center justify-center shrink-0';
+                fb.classList.add('bg-emerald-100', 'text-emerald-900', 'border-2', 'border-emerald-300');
+                fb.textContent = '🏆 Fantástico! Essa é mesmo a grande mensagem do filme: cuidar da natureza em equipa e verificar sempre a verdade!';
+            } else {
+                chosenBtn.className = 'choice-btn w-full text-left p-4 bg-amber-50 border-amber-500 flex items-center gap-3.5 cursor-pointer';
+                chosenBadge.className = 'w-9 h-9 rounded-xl bg-amber-500 text-white font-display font-bold flex items-center justify-center shrink-0';
+                fb.classList.add('bg-amber-100', 'text-amber-900', 'border-2', 'border-amber-300');
+                fb.textContent = '💡 Lê novamente as opções com atenção e pensa no que o Adam e a família descobriram no Alasca.';
+            }
+
+            updateProgress();
+        }
+
+        // Atualizar Barra de Progresso (13 etapas: 8 Secção A + 4 Secção B + 1 Secção C)
+        function updateProgress() {
+            let done = 0;
+            const total = 13;
+
+            // Secção A: 8 questões de interpretação (contabiliza cada questão respondida)
+            renderedPart1Questions.forEach(q => {
+                if (part1Answers[q.id] !== undefined) {
+                    done++;
+                }
+            });
+
+            // Secção B - Exercício 1: Caça às palavras (todas as 5 palavras classificadas)
+            const allWordsClassified = baseWordHuntItems.every(item => wordHuntAnswers[item.id] !== undefined);
+            if (allWordsClassified) {
+                done++;
+            }
+
+            // Secção B - Exercício 2: Retrato das Personagens (2 adjetivos + justificação + botão Confirmar Resposta)
+            if (
+                portraitConfirmed &&
+                chosenAdjectives.size === 2 &&
+                document.getElementById('charSentence').value.trim().length >= 3
+            ) {
+                done++;
+            }
+
+            // Secção B - Exercício 3: Pequeno Jornalista (todas as 5 partes da notícia selecionadas)
+            const allNewsSelected = newsFieldsConfig.every(field => {
+                const el = document.getElementById(field.id);
+                return el && el.value.trim() !== '';
+            });
+            if (allNewsSelected) {
+                done++;
+            }
+
+            // Secção B - Exercício 4: Mensagem para Proteger a Natureza (1 frase escrita)
+            const natureVal = document.getElementById('natureMsg').value.trim();
+            if (natureVal.length >= 3) {
+                done++;
+            }
+
+            // Secção C: Principal mensagem do filme (opção selecionada)
+            if (finalMessageAnswer !== null) {
+                done++;
+            }
+
+            const pct = Math.min(100, Math.round((done / total) * 100));
+            document.getElementById('topProgressBar').style.width = `${pct}%`;
+            document.getElementById('topProgressLabel').textContent = `${done} / ${total}`;
+        }
+
+        // Mostrar Cartão de Conclusão e Pontuação Final
+        function showFinalResult() {
+            let score = 0;
+            const maxScore = 19; // 8 (Secção A) + 5 (Caça às palavras) + 5 (Notícia) + 1 (Mensagem do Filme)
+
+            // Contar acertos Secção A (8 perguntas)
+            renderedPart1Questions.forEach(q => {
+                const chosenIdx = part1Answers[q.id];
+                if (chosenIdx !== undefined && q.shuffledOptions[chosenIdx].isCorrect) {
+                    score++;
+                }
+            });
+
+            // Contar acertos Secção B - Ex. 1 (Caça às palavras)
+            baseWordHuntItems.forEach(item => {
+                if (wordHuntAnswers[item.id] === item.correct) score++;
+            });
+
+            // Contar acertos Secção B - Ex. 3 (Notícia)
+            newsFieldsConfig.forEach(field => {
+                if (document.getElementById(field.id).value === field.correct) score++;
+            });
+
+            // Contar acerto Secção C (Mensagem principal do filme)
+            if (finalMessageAnswer !== null && renderedFinalMessageOptions[finalMessageAnswer].isCorrect) {
+                score++;
+            }
+
+            // Personalizar cartão da medalha
+            const nome = document.getElementById('alunoNome').value.trim();
+            document.getElementById('rewardTitle').textContent = nome
+                ? `Muitos parabéns, ${nome}!`
+                : 'Muitos parabéns!';
+
+            document.getElementById('finalScoreText').textContent = `${score} / ${maxScore} ⭐`;
+
+            let msg = '';
+            if (score >= 16) {
+                msg = 'Brilhante! Mostraste que percebeste muito bem o filme e a Língua Portuguesa!';
+            } else if (score >= 11) {
+                msg = 'Muito bom trabalho! Estás de parabéns pelo teu esforço e atenção!';
+            } else {
+                msg = 'Bom trabalho! Podes rever as dicas coloridas nas perguntas para acertar ainda mais!';
+            }
+            document.getElementById('finalEncouragement').textContent = msg;
+
+            const rewardCard = document.getElementById('finalRewardCard');
+            rewardCard.classList.remove('hidden');
+            rewardCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Reiniciar a ficha e baralhar todas as opções novamente
+        function resetSheet() {
+            document.getElementById('alunoNome').value = '';
+            document.getElementById('alunoTurma').value = '';
+            document.getElementById('alunoData').value = '';
+            document.getElementById('charSentence').value = '';
+            document.getElementById('natureMsg').value = '';
+
+            document.getElementById('newsFeedback').classList.add('hidden');
+
+            Object.keys(part1Answers).forEach(k => delete part1Answers[k]);
+            Object.keys(wordHuntAnswers).forEach(k => delete wordHuntAnswers[k]);
+            chosenAdjectives.clear();
+            portraitConfirmed = false;
+            finalMessageAnswer = null;
+
+            selectCharacter('Adam');
+            const btnPortrait = document.getElementById('btnConfirmPortrait');
+            btnPortrait.textContent = 'Confirmar Resposta ✓';
+            btnPortrait.className = 'no-print bg-orange-500 hover:bg-orange-600 text-white font-display font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow border-b-4 border-orange-700 transition cursor-pointer shrink-0';
+            document.getElementById('portraitFeedback').classList.add('hidden');
+            document.getElementById('adjBadgeCounter').textContent = '0 / 2 escolhidos';
+            document.getElementById('sentenceStatusBadge').textContent = '🌱 Escreve 1 frase';
+            document.getElementById('sentenceStatusBadge').className = 'font-display font-bold text-sm px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+            document.getElementById('finalMsgFeedback').classList.add('hidden');
+            document.getElementById('finalRewardCard').classList.add('hidden');
+
+            renderPart1();
+            renderWordHunt();
+            renderCharacterAdjectives();
+            renderNewsSelects();
+            updateNewsPreview();
+            renderFinalMessage();
+            updateProgress();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showKidToast('🔄 Ficha reiniciada e opções baralhadas!');
+        }
+
+        // Aviso discreto sem alert()
+        function showKidToast(text) {
+            const old = document.getElementById('kidToast');
+            if (old) old.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'kidToast';
+            toast.className = 'fixed bottom-5 right-5 z-50 bg-slate-900 text-white font-bold text-sm px-5 py-3 rounded-2xl shadow-xl border-2 border-yellow-400';
+            toast.textContent = text;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.remove(), 3200);
+        }
+
+        // Inicializar página e baralhar todas as opções
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPart1();
+            renderWordHunt();
+            renderCharacterAdjectives();
+            renderNewsSelects();
+            updateNewsPreview();
+            renderFinalMessage();
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
