@@ -8,12 +8,12 @@ const JOGO_CONFIG = {
 };
 
 let corAtual = "#000000";
-let ferramentaAtual = "lapis"; 
+let ferramentaAtual = "lapis";
 let tamanhoPincel = 10;
 let isDrawing = false;
 let ctx = null;
 let canvas = null;
-let historicoCanvas = []; 
+let historicoCanvas = [];
 
 const somAcerto = new Audio(DADOS.sons && DADOS.sons.certo ? DADOS.sons.certo : "");
 const somClique = new Audio(DADOS.sons && DADOS.sons.clique ? DADOS.sons.clique : "");
@@ -21,289 +21,486 @@ const somInstrucao = new Audio(DADOS.sons && DADOS.sons.instrucao ? DADOS.sons.i
 
 
 // ============================================================
-// 2. CONFIGURAÇÃO VISUAL
+// 2. CONFIGURAÇÃO VISUAL RESPONSIVA (TODOS OS DISPOSITIVOS)
 // ============================================================
 const style = document.createElement('style');
 style.innerHTML = `
     .desenho-container {
-        display: flex; flex-direction: row; align-items: stretch; justify-content: space-between;
-        width: 100%; height: 100%; flex: 1; min-height: 0; gap: 16px;
-        animation: cardPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; padding: 8px 0;
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: space-between;
+        width: 100%;
+        height: 100%;
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+        gap: clamp(8px, 1.4vw, 18px);
+        animation: cardPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
-    @keyframes cardPop { 0% { transform: scale(0.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes cardPop { 0% { transform: scale(0.94); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
     .canvas-wrapper {
-        background: white; border: 3px solid #E2D3AB; border-radius: 16px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.06); overflow: hidden; touch-action: none;
-        flex: 1; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0;
+        background: white;
+        border: 3px solid #E2D3AB;
+        border-radius: clamp(12px, 1.8vmin, 18px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        overflow: hidden;
+        touch-action: none;
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+        min-width: 0;
     }
     canvas { display: block; width: 100%; height: 100%; }
 
+    /* PAINEL LATERAL ADAPTÁVEL (DESKTOP E TABLET HORIZONTAL) */
     .painel-estojo {
-        display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px;
-        width: 220px; max-width: 240px; height: 100%; background: rgba(255,255,255,0.95);
-        padding: 12px; border-radius: 16px; border: 2px solid #E2D3AB; flex-shrink: 0;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.04); overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: clamp(8px, 1.2vh, 14px);
+        width: clamp(190px, 21vw, 270px);
+        height: 100%;
+        background: rgba(255,255,255,0.96);
+        padding: clamp(8px, 1.3vmin, 16px);
+        border-radius: clamp(12px, 1.8vmin, 18px);
+        border: 2px solid #E2D3AB;
+        flex-shrink: 0;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        overflow-y: auto;
     }
 
     .painel-cores-box {
-        width: 100%; background: #FFFDF7; border: 2px solid #E2D3AB; border-radius: 12px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+        width: 100%;
+        background: #FFFDF7;
+        border: 2px solid #E2D3AB;
+        border-radius: 14px;
+        padding: clamp(8px, 1.2vmin, 14px) clamp(6px, 1vmin, 10px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(6px, 1vmin, 10px);
+        flex: 1;
+        min-height: 0;
     }
+
     .titulo-cores {
-        font-size: 0.75rem; font-weight: 900; color: #C2890B; letter-spacing: 1px; text-transform: uppercase; margin: 0;
+        font-size: clamp(0.72rem, 1.1vw, 0.9rem);
+        font-weight: 900;
+        color: #C2890B;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin: 0;
     }
 
     .grid-cores {
-        display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; justify-items: center;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: clamp(6px, 1vmin, 12px);
+        width: 100%;
+        justify-items: center;
+        align-items: center;
     }
-    
+
     .lapis-btn {
-        width: 32px; height: 32px; border-radius: 50%; border: 2.5px solid white; cursor: pointer;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.12); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        width: clamp(30px, 3.3vw, 46px);
+        height: clamp(30px, 3.3vw, 46px);
+        border-radius: 50%;
+        border: 3px solid white;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.14);
+        transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
     }
-    .lapis-btn:hover { transform: translateY(-2px) scale(1.1); }
-    .lapis-btn:active, .lapis-btn.ativo { transform: scale(1.18); border-color: #262638; box-shadow: 0 4px 10px rgba(0,0,0,0.25); }
+    .lapis-btn:hover { transform: translateY(-2px) scale(1.08); }
+    .lapis-btn:active, .lapis-btn.ativo {
+        transform: scale(1.16);
+        border-color: #262638;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+    }
 
     .linha-ferramentas {
-        display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        align-items: center;
+        justify-items: center;
+        gap: clamp(5px, 0.8vw, 10px);
+        width: 100%;
+        flex-shrink: 0;
     }
 
     .dropdown-container {
-        position: relative; display: inline-block;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
     }
-    .lapis-dropdown-btn {
-        background: white; border: 2px solid #ECA607; width: 40px; height: 40px;
-        border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 3px 8px rgba(0,0,0,0.08); transition: transform 0.2s ease, background 0.2s ease;
-        padding: 4px;
+
+    .lapis-dropdown-btn,
+    .btn-ferramenta-img {
+        background: white;
+        border: 2px solid #ECA607;
+        width: clamp(38px, 3.6vw, 52px);
+        height: clamp(38px, 3.6vw, 52px);
+        border-radius: 12px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+        transition: transform 0.18s ease, background 0.18s ease;
+        padding: 5px;
     }
-    .lapis-dropdown-btn:hover { transform: scale(1.08); }
-    .lapis-dropdown-btn.ativo { background: #FFF9E6; border-color: #262638; box-shadow: 0 4px 12px rgba(236,166,7,0.4); }
-    .lapis-dropdown-btn img { width: 20px; height: 26px; object-fit: contain; pointer-events: none; }
+    .lapis-dropdown-btn:hover,
+    .btn-ferramenta-img:hover { transform: scale(1.06); }
+    .lapis-dropdown-btn:active,
+    .btn-ferramenta-img:active { transform: scale(0.93); }
+
+    .lapis-dropdown-btn.ativo {
+        background: #FFF9E6;
+        border-color: #262638;
+        box-shadow: 0 4px 12px rgba(236,166,7,0.4);
+    }
+    .btn-ferramenta-img.ativo {
+        background: #ECA607;
+        border-color: #262638;
+        transform: scale(1.06);
+    }
+    .lapis-dropdown-btn img,
+    .btn-ferramenta-img img {
+        width: 82%;
+        height: 82%;
+        object-fit: contain;
+        pointer-events: none;
+    }
 
     .dropdown-content {
-        display: none; position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%);
-        background: white; min-width: 120px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); border-radius: 14px;
-        border: 2px solid #E2D3AB; z-index: 100; padding: 8px; flex-direction: column; gap: 6px;
-        animation: popUpDropdown 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        display: none;
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 0;
+        background: white;
+        min-width: 135px;
+        box-shadow: 0 8px 22px rgba(0,0,0,0.18);
+        border-radius: 14px;
+        border: 2px solid #E2D3AB;
+        z-index: 500;
+        padding: 8px;
+        flex-direction: column;
+        gap: 6px;
+        animation: popUpDropdown 0.18s ease forwards;
     }
     .dropdown-content.mostrar { display: flex; }
-    @keyframes popUpDropdown { from { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.9); } to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); } }
+    @keyframes popUpDropdown {
+        from { opacity: 0; transform: translateY(8px) scale(0.95); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     .opcao-traco {
-        background: #FFFDF0; border: 1.5px solid #ECA607; border-radius: 10px; padding: 5px 8px;
-        display: flex; align-items: center; justify-content: space-between; cursor: pointer;
-        transition: background 0.15s ease, transform 0.15s ease; font-weight: 800; font-size: 0.75rem; color: #C2890B;
+        background: #FFFDF0;
+        border: 1.5px solid #ECA607;
+        border-radius: 10px;
+        padding: 7px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        cursor: pointer;
+        font-weight: 800;
+        font-size: 0.8rem;
+        color: #C2890B;
     }
-    .opcao-traco:hover { background: #FFF3CC; transform: scale(1.03); }
-    .linha-amostra { display: block; background: #C2890B; border-radius: 4px; width: 45px; }
-
-    .btn-ferramenta-img {
-        background: white; border: 2px solid #ECA607; width: 40px; height: 40px;
-        border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 3px 8px rgba(0,0,0,0.08); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease; padding: 4px;
-    }
-    .btn-ferramenta-img:hover { transform: translateY(-2px) scale(1.05); }
-    .btn-ferramenta-img:active { transform: scale(0.92); }
-    .btn-ferramenta-img.ativo { background: #ECA607; border-color: #262638; transform: scale(1.08); }
-    .btn-ferramenta-img img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .opcao-traco:hover { background: #FFF3CC; }
+    .linha-amostra { display: block; background: #C2890B; border-radius: 4px; width: 46px; }
 
     .btn-ferramenta-texto {
-        background: #ECA607; color: white; border: 2.5px solid #F4D06F; padding: 10px 14px;
-        border-radius: 16px; font-weight: 900; font-size: 0.9rem; cursor: pointer;
-        box-shadow: 0 4px 12px rgba(236,166,7,0.35); transition: transform 0.2s ease, background 0.2s ease;
-        display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; text-transform: uppercase;
+        background: #ECA607;
+        color: white;
+        border: 2.5px solid #F4D06F;
+        padding: clamp(10px, 1.4vh, 15px) 14px;
+        border-radius: 16px;
+        font-weight: 900;
+        font-size: clamp(0.88rem, 1.2vw, 1.1rem);
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(236,166,7,0.35);
+        transition: transform 0.18s ease, background 0.18s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        text-transform: uppercase;
+        flex-shrink: 0;
     }
     .btn-ferramenta-texto:hover { transform: translateY(-2px); background: #d99605; }
-    .btn-ferramenta-texto:active { transform: scale(0.95); }
+    .btn-ferramenta-texto:active { transform: scale(0.96); }
 
+    /* BOTÕES DA BARRA DE TOPO */
     .btn-capa-som {
-        width: 44px; height: 44px; background: rgba(255,255,255,0.8); border: 2px solid rgba(255,255,255,0.95);
-        border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;
-        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        width: clamp(38px, 5vmin, 48px);
+        height: clamp(38px, 5vmin, 48px);
+        background: rgba(255,255,255,0.92);
+        border: 2px solid #FFFFFF;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.18s ease;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+        flex-shrink: 0;
     }
-    .btn-capa-som:hover { transform: scale(1.1); }
+    .btn-capa-som:hover { transform: scale(1.08); }
     .btn-capa-som:active { transform: scale(0.92); }
-    .btn-capa-som img { width: 22px; height: 22px; object-fit: contain; }
+    .btn-capa-som img { width: 52%; height: 52%; object-fit: contain; }
+
+    .topo-acoes-direita {
+        display: flex;
+        align-items: center;
+        gap: clamp(6px, 1vw, 12px);
+    }
 
     .btn-menu-topo {
-        height: 44px; background: white; color: #C2890B; border: 2px solid #E2D3AB;
-        padding: 0 16px; border-radius: 22px; font-weight: 900; font-size: 0.85rem;
-        cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
-        box-shadow: 0 3px 8px rgba(0,0,0,0.08); transition: transform 0.2s ease, background 0.2s ease;
+        height: clamp(38px, 5vmin, 48px);
+        background: white;
+        color: #C2890B;
+        border: 2px solid #E2D3AB;
+        padding: 0 clamp(12px, 1.8vw, 20px);
+        border-radius: 24px;
+        font-weight: 900;
+        font-size: clamp(0.8rem, 1.1vw, 0.98rem);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+        transition: transform 0.18s ease, background 0.18s ease;
     }
-    .btn-menu-topo:hover { transform: scale(1.05); background: #FFF9E6; }
+    .btn-menu-topo:hover { transform: scale(1.04); background: #FFF9E6; }
     .btn-menu-topo:active { transform: scale(0.95); }
 
-    .btn-capa-jogar {
-        background: white; color: #C2890B; border: none;
-        padding: 8px 26px; border-radius: 18px; font-weight: 900; font-size: 1rem;
-        cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.15); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+    /* ECRÃ DE VITÓRIA / CONCLUSÃO */
+    #round-feedback {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(8px);
+        z-index: 1500;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: clamp(14px, 2vmin, 24px);
+        animation: fadeInFeedback 0.25s ease forwards;
+    }
+    @keyframes fadeInFeedback { from { opacity: 0; } to { opacity: 1; } }
+
+    .feedback-bottom-bar {
+        width: 100%;
+        height: clamp(10px, 1.4vh, 14px);
+        background: #ECA607;
+        border-radius: 7px;
+        flex-shrink: 0;
+    }
+
+    .vitoria-card {
+        background: transparent;
+        padding: 10px 16px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(10px, 1.8vh, 16px);
+        width: 100%;
+        max-width: 520px;
+        margin: auto 0;
+    }
+    .vitoria-card img {
+        width: clamp(120px, 24vmin, 190px);
+        height: clamp(120px, 24vmin, 190px);
+        object-fit: contain;
+        filter: drop-shadow(0 6px 12px rgba(0,0,0,0.15));
+    }
+    .vitoria-card h1 {
+        color: #C2890B;
+        font-size: clamp(1.25rem, 3.2vw, 1.8rem);
+        font-weight: 900;
+        margin: 0;
         text-transform: uppercase;
     }
-    .btn-capa-jogar:hover { transform: scale(1.05); background: #FFFDF0; }
-    .btn-capa-jogar:active { transform: scale(0.95); }
-
-    .animacao-casa-container {
-        width: 190px; height: 190px; background: white; border: 3px solid #E2D3AB; border-radius: 24px;
-        display: flex; align-items: center; justify-content: center; position: relative;
-        box-shadow: 0 10px 25px rgba(236,166,7,0.25); animation: cardPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-        overflow: hidden; margin-bottom: 12px;
-    }
-    .casa-svg { width: 145px; height: 145px; position: relative; z-index: 2; }
-
-    .linha-desenho {
-        stroke: #262638; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round;
-        stroke-dasharray: 450; stroke-dashoffset: 450;
-        animation: desenharTracoLento 6s infinite ease-in-out;
+    .vitoria-card p {
+        color: #555;
+        font-weight: 800;
+        margin: 0;
+        font-size: clamp(0.85rem, 1.8vw, 1.05rem);
     }
 
-    .preenchimento-cor {
-        opacity: 0;
-        animation: colorirCasaLento 6s infinite ease-in-out;
+    .vitoria-botoes {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 6px;
+        width: 100%;
+        max-width: 440px;
+        flex-wrap: wrap;
     }
 
-    .pincel-animado {
-        position: absolute; width: 40px; height: 40px; object-fit: contain;
-        z-index: 10; pointer-events: none;
-        animation: moverPincelLento 6s infinite ease-in-out;
-        filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.3));
-    }
-
-    @keyframes desenharTracoLento {
-        0% { stroke-dashoffset: 450; }
-        60% { stroke-dashoffset: 0; }
-        100% { stroke-dashoffset: 0; }
-    }
-
-    @keyframes colorirCasaLento {
-        0% { opacity: 0; }
-        60% { opacity: 0; }
-        80% { opacity: 1; }
-        100% { opacity: 1; }
-    }
-
-    @keyframes moverPincelLento {
-        0%   { top: 105px; left: 25px; transform: rotate(-20deg); }
-        15%  { top: 30px; left: 90px; transform: rotate(10deg); }
-        30%  { top: 105px; left: 145px; transform: rotate(30deg); }
-        45%  { top: 135px; left: 85px; transform: rotate(-5deg); }
-        60%  { top: 80px; left: 85px; transform: rotate(0deg); }
-        80%  { top: 65px; left: 65px; transform: scale(1.1); }
-        100% { top: 105px; left: 25px; transform: rotate(-20deg); }
-    }
-
-    #round-feedback { 
-        position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
-        background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); 
-        z-index: 1000; display: none; flex-direction: column; align-items: center; justify-content: space-between; 
-        border-radius: 35px; overflow: hidden; padding: 20px;
-        animation: fadeInFeedback 0.3s ease forwards;
-    }
-    @keyframes fadeInFeedback { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
-    
-    .feedback-bottom-bar {
-        width: 100%; height: 14px;
-        background: #ECA607; border-radius: 7px; flex-shrink: 0;
-        box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
-    }
-
-    .vitoria-card { 
-        background: transparent; padding: 10px 20px; text-align: center; 
-        display: flex; flex-direction: column; align-items: center; gap: 12px; 
-        animation: cardPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; 
-        width: 100%; max-width: 480px; margin: auto 0;
-    }
-    
-    .btn-final-roxo {
-        background: #ECA607; color: white; border: none; padding: 14px 22px;
-        border-radius: 25px; font-weight: 900; font-size: 1rem; cursor: pointer;
-        box-shadow: 0 6px 18px rgba(236,166,7,0.35); text-transform: capitalize; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-        white-space: nowrap; flex: 1; text-align: center;
-    }
-    .btn-final-roxo:hover { transform: translateY(-3px) scale(1.03); }
-    .btn-final-roxo:active { transform: scale(0.95); }
-
+    .btn-final-roxo,
     .btn-final-branco {
-        background: white; color: #C2890B; border: 2px solid #ECA607; padding: 14px 22px;
-        border-radius: 25px; font-weight: 900; font-size: 1rem; cursor: pointer;
-        box-shadow: 0 6px 15px rgba(0,0,0,0.08); text-transform: capitalize; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-        white-space: nowrap; flex: 1; text-align: center;
+        padding: clamp(12px, 1.6vh, 16px) 20px;
+        border-radius: 25px;
+        font-weight: 900;
+        font-size: clamp(0.9rem, 1.5vw, 1.05rem);
+        cursor: pointer;
+        flex: 1 1 160px;
+        text-align: center;
+        transition: transform 0.18s ease;
     }
-    .btn-final-branco:hover { transform: translateY(-3px) scale(1.03); background: #FFF9E6; }
-    .btn-final-branco:active { transform: scale(0.95); }
+    .btn-final-roxo {
+        background: #ECA607;
+        color: white;
+        border: none;
+        box-shadow: 0 6px 18px rgba(236,166,7,0.35);
+    }
+    .btn-final-branco {
+        background: white;
+        color: #C2890B;
+        border: 2px solid #ECA607;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+    }
+    .btn-final-roxo:hover,
+    .btn-final-branco:hover { transform: translateY(-2px) scale(1.02); }
 
-    @media (max-width: 768px) {
-        .desenho-container { flex-direction: column; }
-        .painel-estojo { max-width: 100%; width: 100%; height: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; }
-        .grid-cores { display: flex; flex-wrap: wrap; justify-content: center; }
+    /* ============================================================
+       RESPONSIVIDADE: TELEMÓVEIS E TABLETS EM MODO VERTICAL (PORTRAIT)
+       ============================================================ */
+    @media (max-width: 820px) and (orientation: portrait), (max-width: 640px) {
+        .desenho-container {
+            flex-direction: column;
+            gap: 8px;
+        }
+        .canvas-wrapper {
+            flex: 1;
+            min-height: 45vh;
+        }
+        .painel-estojo {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            flex-direction: column;
+            padding: 8px 10px;
+            gap: 8px;
+            overflow: visible;
+        }
+        .painel-cores-box {
+            padding: 6px 8px;
+            gap: 6px;
+        }
+        .titulo-cores {
+            display: none;
+        }
+        .grid-cores {
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+        }
+        .lapis-btn {
+            width: clamp(28px, 7.5vw, 38px);
+            height: clamp(28px, 7.5vw, 38px);
+        }
+        .painel-rodape-acoes {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+        .linha-ferramentas {
+            flex: 1;
+            gap: 6px;
+        }
+        .lapis-dropdown-btn,
+        .btn-ferramenta-img {
+            width: 40px;
+            height: 40px;
+        }
+        .btn-ferramenta-texto {
+            width: auto;
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+    }
+
+    /* ============================================================
+       RESPONSIVIDADE: TELEMÓVEIS EM MODO HORIZONTAL (LANDSCAPE BAIXO)
+       ============================================================ */
+    @media (max-height: 500px) and (orientation: landscape) {
+        .painel-estojo {
+            width: 210px;
+            padding: 6px 8px;
+            gap: 6px;
+        }
+        .titulo-cores { display: none; }
+        .painel-cores-box { padding: 6px; }
+        .grid-cores {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+        }
+        .lapis-btn {
+            width: 26px;
+            height: 26px;
+            border-width: 2px;
+        }
+        .lapis-dropdown-btn,
+        .btn-ferramenta-img {
+            width: 34px;
+            height: 34px;
+        }
+        .btn-ferramenta-texto {
+            padding: 7px 10px;
+            font-size: 0.8rem;
+        }
     }
 `;
 document.head.appendChild(style);
 
 
 // ============================================================
-// 3. CAPA E REPRODUÇÃO DE SOM
+// 3. SOM E MENU DE NAVEGAÇÃO
 // ============================================================
-function mostrarCapa() {
-    document.body.classList.remove('jogo-fullscreen');
-
-    if(!document.getElementById('round-feedback')) {
-        const feedback = document.createElement('div');
-        feedback.id = 'round-feedback';
-        document.querySelector('.botao-ano').appendChild(feedback);
-    }
-
-    const slotTopo = document.getElementById('slot-topo');
-    const slotFundo = document.getElementById('slot-fundo');
-
-    if (slotTopo) {
-        slotTopo.className = "barrita-fundo-cartao";
-        slotTopo.innerHTML = "";
-    }
-
-    const area = document.getElementById('contentor-jogo');
-    if (area) {
-        const tituloAnimacao = DADOS.animacaoCapa ? DADOS.animacaoCapa.titulo : "Desenho Criativo";
-        
-        area.innerHTML = `
-            <div style="font-size: 1.4rem; font-weight: 900; color: #C2890B; margin-bottom: 6px; text-transform: uppercase; animation: cardPop 0.4s ease;">${tituloAnimacao}</div>
-            
-            <div class="animacao-casa-container">
-                <img src="${DADOS.icons.pincel}" alt="Pincel" class="pincel-animado">
-
-                <svg class="casa-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                    <g class="preenchimento-cor">
-                        <rect x="26" y="46" width="48" height="43" fill="#ffeb00" />
-                        <polygon points="17,45 50,17 83,45" fill="#d91424" />
-                        <rect x="42" y="65" width="16" height="24" fill="#9c4820" />
-                        <rect x="33" y="52" width="12" height="12" fill="#009fe3" />
-                        <rect x="55" y="52" width="12" height="12" fill="#009fe3" />
-                    </g>
-
-                    <rect class="linha-desenho" x="25" y="45" width="50" height="45" rx="2" />
-                    <polygon class="linha-desenho" points="15,45 50,15 85,45" />
-                    <rect class="linha-desenho" x="42" y="65" width="16" height="25" rx="1" />
-                    <rect class="linha-desenho" x="33" y="52" width="12" height="12" rx="1" />
-                    <rect class="linha-desenho" x="55" y="52" width="12" height="12" rx="1" />
-                </svg>
-            </div>
-        `;
-    }
-
-    if (slotFundo) {
-        slotFundo.className = "barra-jogo-topo";
-        slotFundo.innerHTML = `
-            <div class="btn-capa-som" onclick="tocarSomInstrucao()"><img src="${DADOS.icons.som}" alt="Som"></div>
-            <button class="btn-capa-jogar" onclick="iniciarJogoDesenho()">COMEÇAR</button>
-        `;
-    }
-}
-
 function tocarSomInstrucao() {
     if (somClique.src) somClique.play().catch(()=>{});
     somInstrucao.currentTime = 0;
     somInstrucao.play().catch(()=>{});
+}
+
+function alternarMenuAcordeao(e) {
+    if (e) e.stopPropagation();
+    if (somClique.src) somClique.play().catch(()=>{});
+    const menu = document.getElementById('menu-acordeao');
+    if (menu) {
+        menu.classList.toggle('aberto');
+    }
+}
+
+function voltarPaginaAnterior() {
+    if (somClique.src) somClique.play().catch(()=>{});
+    if (DADOS.pagina && DADOS.pagina.urlVoltar) {
+        window.location.href = DADOS.pagina.urlVoltar;
+    } else {
+        window.history.back();
+    }
 }
 
 
@@ -316,7 +513,7 @@ function atualizarCursorPincel() {
 
     const imgPincel = new Image();
     imgPincel.src = DADOS.icons.pincel;
-    
+
     imgPincel.onload = function() {
         const cTemp = document.createElement('canvas');
         cTemp.width = 32;
@@ -345,9 +542,12 @@ function atualizarCursorPincel() {
 }
 
 function iniciarJogoDesenho() {
-    if (somClique.src) somClique.play().catch(()=>{});
-    document.body.classList.add('jogo-fullscreen');
-    
+    if (!document.getElementById('round-feedback')) {
+        const feedback = document.createElement('div');
+        feedback.id = 'round-feedback';
+        document.body.appendChild(feedback);
+    }
+
     const slotTopo = document.getElementById('slot-topo');
     const slotFundo = document.getElementById('slot-fundo');
     const area = document.getElementById('contentor-jogo');
@@ -357,8 +557,17 @@ function iniciarJogoDesenho() {
     if (slotTopo) {
         slotTopo.className = "barra-jogo-topo";
         slotTopo.innerHTML = `
-            <div class="btn-capa-som" style="width:44px; height:44px;" onclick="tocarSomInstrucao()"><img src="${DADOS.icons.som}" alt="Som" style="width:22px; height:22px;"></div>
-            <button class="btn-menu-topo" onclick="mostrarCapa()"><i class="fas fa-bars"></i> Menu</button>
+            <button class="btn-capa-som" onclick="tocarSomInstrucao()" title="Ouvir instrução">
+                <img src="${DADOS.icons.som}" alt="Som">
+            </button>
+            <div class="topo-acoes-direita">
+                <button class="btn-menu-topo" onclick="limparTelaDesenho()" title="Limpar folha">
+                    <i class="fas fa-rotate-left"></i> Limpar
+                </button>
+                <button class="btn-menu-topo" id="btnAbrirMenu" onclick="alternarMenuAcordeao(event)" title="Menu">
+                    <i class="fas fa-bars"></i> Menu
+                </button>
+            </div>
         `;
     }
 
@@ -388,39 +597,43 @@ function iniciarJogoDesenho() {
                         </div>
                     </div>
 
-                    <div class="linha-ferramentas">
-                        <div class="dropdown-container">
-                            <div class="lapis-dropdown-btn ativo" id="btnMenuGrossura" onclick="toggleDropdownGrossura(event)" title="Escolher Traço">
-                                <img src="../../icons/lapiscolorir.png" alt="Lápis Traço" style="filter: drop-shadow(0 0 0 ${corAtual});">
+                    <div class="painel-rodape-acoes" style="width:100%; display:flex; flex-direction:column; gap:10px;">
+                        <div class="linha-ferramentas">
+                            <div class="dropdown-container">
+                                <div class="lapis-dropdown-btn ativo" id="btnMenuGrossura" onclick="toggleDropdownGrossura(event)" title="Escolher Traço">
+                                    <img src="../../icons/lapiscolorir.png" alt="Lápis Traço" style="filter: drop-shadow(0 0 0 ${corAtual});">
+                                </div>
+                                <div class="dropdown-content" id="dropdownGrossura">
+                                    <div class="opcao-traco" onclick="selecionarTraco(4, this)">
+                                        <span>Fino</span>
+                                        <span class="linha-amostra" style="height: 3px;"></span>
+                                    </div>
+                                    <div class="opcao-traco" onclick="selecionarTraco(10, this)">
+                                        <span>Médio</span>
+                                        <span class="linha-amostra" style="height: 6px;"></span>
+                                    </div>
+                                    <div class="opcao-traco" onclick="selecionarTraco(18, this)">
+                                        <span>Grosso</span>
+                                        <span class="linha-amostra" style="height: 10px;"></span>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="dropdown-content" id="dropdownGrossura">
-                                <div class="opcao-traco" onclick="selecionarTraco(4, this)">
-                                    <span>Fino</span>
-                                    <span class="linha-amostra" style="height: 3px;"></span>
-                                </div>
-                                <div class="opcao-traco" onclick="selecionarTraco(10, this)">
-                                    <span>Médio</span>
-                                    <span class="linha-amostra" style="height: 6px;"></span>
-                                </div>
-                                <div class="opcao-traco" onclick="selecionarTraco(18, this)">
-                                    <span>Grosso</span>
-                                    <span class="linha-amostra" style="height: 10px;"></span>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="btn-ferramenta-img" id="btnBorracha" onclick="ativarBorracha(this)" title="Borracha">
-                            <img src="../../icons/borracha.png" alt="Borracha">
-                        </div>
-                        <div class="btn-ferramenta-img" id="btnBalde" onclick="ativarBalde(this)" title="Balde de Tinta">
-                            <img src="../../icons/balde_tinta.png" alt="Balde de Tinta">
-                        </div>
-                        <div class="btn-ferramenta-img" id="btnAnular" onclick="anularUltimaAcao()" title="Anular">
-                            <img src="../../icons/anular.png" alt="Anular">
-                        </div>
-                    </div>
 
-                    <button class="btn-ferramenta-texto" onclick="concluirDesenho()"><i class="fas fa-check"></i> Pronto!</button>
+                            <div class="btn-ferramenta-img" id="btnBorracha" onclick="ativarBorracha(this)" title="Borracha">
+                                <img src="../../icons/borracha.png" alt="Borracha">
+                            </div>
+                            <div class="btn-ferramenta-img" id="btnBalde" onclick="ativarBalde(this)" title="Balde de Tinta">
+                                <img src="../../icons/balde_tinta.png" alt="Balde de Tinta">
+                            </div>
+                            <div class="btn-ferramenta-img" id="btnAnular" onclick="anularUltimaAcao()" title="Anular">
+                                <img src="../../icons/anular.png" alt="Anular">
+                            </div>
+                        </div>
+
+                        <button class="btn-ferramenta-texto" onclick="concluirDesenho()">
+                            <i class="fas fa-check"></i> Pronto!
+                        </button>
+                    </div>
                 </div>
             </div>
         `;
@@ -431,14 +644,38 @@ function iniciarJogoDesenho() {
         slotFundo.innerHTML = "";
     }
 
-    window.onclick = function(event) {
+    // Adapta layout do rodapé de ações no mobile portrait
+    ajustarLayoutMobile();
+
+    document.addEventListener("click", (event) => {
         if (!event.target.closest('.dropdown-container')) {
             const drop = document.getElementById('dropdownGrossura');
             if (drop) drop.classList.remove('mostrar');
         }
-    };
+        const menu = document.getElementById('menu-acordeao');
+        const btnMenu = document.getElementById('btnAbrirMenu');
+        if (menu && menu.classList.contains('aberto') && !menu.contains(event.target) && (!btnMenu || !btnMenu.contains(event.target))) {
+            menu.classList.remove('aberto');
+        }
+    });
 
-    requestAnimationFrame(() => configurarCanvas());
+    historicoCanvas = [];
+    requestAnimationFrame(() => configurarCanvas(true));
+}
+
+function ajustarLayoutMobile() {
+    const rodapeAcoes = document.querySelector('.painel-rodape-acoes');
+    if (!rodapeAcoes) return;
+    const isMobilePortrait = window.matchMedia("(max-width: 820px) and (orientation: portrait), (max-width: 640px)").matches;
+    rodapeAcoes.style.flexDirection = isMobilePortrait ? "row" : "column";
+}
+
+function limparTelaDesenho() {
+    if (somClique.src) somClique.play().catch(()=>{});
+    if (!canvas || !ctx) return;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    salvarEstadoHistorico();
 }
 
 function toggleDropdownGrossura(e) {
@@ -448,7 +685,7 @@ function toggleDropdownGrossura(e) {
     if (drop) drop.classList.toggle('mostrar');
 }
 
-function selecionarTraco(tamanho, el) {
+function selecionarTraco(tamanho) {
     if (somClique.src) somClique.play().catch(()=>{});
     tamanhoPincel = tamanho;
     if (ctx) ctx.lineWidth = tamanhoPincel;
@@ -463,29 +700,31 @@ function selecionarTraco(tamanho, el) {
     atualizarCursorPincel();
 }
 
-function configurarCanvas() {
+function configurarCanvas(inicial = false) {
     canvas = document.getElementById('paintCanvas');
     const wrapper = document.getElementById('canvasWrapper');
     if (!canvas || !wrapper) return;
 
+    const novaLargura = Math.max(1, wrapper.clientWidth);
+    const novaAltura = Math.max(1, wrapper.clientHeight);
+
     const tempCanvas = document.createElement('canvas');
-    tempCanvas.width = canvas.width || wrapper.clientWidth;
-    tempCanvas.height = canvas.height || wrapper.clientHeight;
-    const tempCtx = tempCanvas.getContext('2d');
-    if (ctx && canvas.width > 0 && canvas.height > 0) {
-        tempCtx.drawImage(canvas, 0, 0);
+    const temConteudoAnterior = !inicial && ctx && canvas.width > 0 && canvas.height > 0;
+    if (temConteudoAnterior) {
+        tempCanvas.width = canvas.width;
+        tempCanvas.height = canvas.height;
+        tempCanvas.getContext('2d').drawImage(canvas, 0, 0);
     }
 
-    canvas.width = wrapper.clientWidth;
-    canvas.height = wrapper.clientHeight;
+    canvas.width = novaLargura;
+    canvas.height = novaAltura;
 
     ctx = canvas.getContext('2d');
-    if (ctx) {
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        if (tempCanvas.width > 0 && tempCanvas.height > 0) {
-            ctx.drawImage(tempCanvas, 0, 0);
-        }
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (temConteudoAnterior) {
+        ctx.drawImage(tempCanvas, 0, 0, tempCanvas.width, tempCanvas.height, 0, 0, canvas.width, canvas.height);
     }
 
     ctx.lineCap = 'round';
@@ -493,16 +732,20 @@ function configurarCanvas() {
     ctx.lineWidth = tamanhoPincel;
     ctx.strokeStyle = corAtual;
 
-    salvarEstadoHistorico();
+    if (inicial || historicoCanvas.length === 0) {
+        salvarEstadoHistorico();
+    }
     setTimeout(atualizarCursorPincel, 50);
 
     const getPos = (e) => {
         const rect = canvas.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return { 
-            x: Math.floor(clientX - rect.left), 
-            y: Math.floor(clientY - rect.top) 
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        return {
+            x: Math.floor((clientX - rect.left) * scaleX),
+            y: Math.floor((clientY - rect.top) * scaleY)
         };
     };
 
@@ -523,7 +766,7 @@ function configurarCanvas() {
     const draw = (e) => {
         if (!isDrawing || ferramentaAtual === 'balde') return;
         const pos = getPos(e);
-        
+
         if (ferramentaAtual === 'borracha') {
             ctx.strokeStyle = '#FFFFFF';
         } else {
@@ -552,15 +795,20 @@ function configurarCanvas() {
     canvas.ontouchend = endDraw;
 }
 
+let resizeTimer = null;
 window.addEventListener('resize', () => {
-    if (document.body.classList.contains('jogo-fullscreen') && document.getElementById('paintCanvas')) {
-        configurarCanvas();
-    }
+    ajustarLayoutMobile();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+        if (document.getElementById('paintCanvas')) {
+            configurarCanvas(false);
+        }
+    }, 100);
 });
 
 function salvarEstadoHistorico() {
     if (!canvas || !ctx) return;
-    if (historicoCanvas.length >= 10) {
+    if (historicoCanvas.length >= 12) {
         historicoCanvas.shift();
     }
     historicoCanvas.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
@@ -580,11 +828,12 @@ function mudarCor(novaCor, el) {
     corAtual = novaCor;
     ferramentaAtual = 'lapis';
     if (ctx) ctx.strokeStyle = corAtual;
-    
+
     document.querySelectorAll('.lapis-btn').forEach(b => b.classList.remove('ativo'));
     document.getElementById('btnBorracha').classList.remove('ativo');
     document.getElementById('btnBalde').classList.remove('ativo');
-    
+    document.getElementById('btnMenuGrossura').classList.add('ativo');
+
     if (el) el.classList.add('ativo');
 
     const iconeLapis = document.querySelector('#btnMenuGrossura img');
@@ -728,21 +977,18 @@ function concluirDesenho() {
         overlay.innerHTML = `
             <div style="width: 100%; display: flex; justify-content: center; align-items: center; flex: 1;">
                 <div class="vitoria-card">
-                    <img src="${iconeFeedback}" style="width:170px; height:170px; object-fit:contain; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.15));">
-                    <h1 style="color:#C2890B; font-size:1.5rem; font-weight:900; margin:0; text-transform:uppercase;">QUE OBRA DE ARTE MÁGICA!</h1>
-                    <p style="color:#555; font-weight:800; margin:0; font-size:0.85rem;">Fizeste um desenho maravilhoso!</p>
-                    <div style="display:flex; justify-content:center; gap:12px; margin-top:8px; width:100%; max-width:420px;">
+                    <img src="${iconeFeedback}" alt="Parabéns">
+                    <h1>QUE OBRA DE ARTE MÁGICA!</h1>
+                    <p>Fizeste um desenho maravilhoso!</p>
+                    <div class="vitoria-botoes">
                         <button class="btn-final-roxo" onclick="iniciarJogoDesenho()">Desenhar Outro</button>
-                        <button class="btn-final-branco" onclick="window.history.back()">Outro Jogo</button>
+                        <button class="btn-final-branco" onclick="voltarPaginaAnterior()">Outro Jogo</button>
                     </div>
                 </div>
             </div>
             <div class="feedback-bottom-bar"></div>`;
     }
-    const slotTopo = document.getElementById('slot-topo');
-    const slotFundo = document.getElementById('slot-fundo');
-    if (slotTopo) slotTopo.innerHTML = "";
-    if (slotFundo) slotFundo.innerHTML = "";
 }
 
-mostrarCapa();
+// Inicia imediatamente o jogo em ecrã inteiro ao abrir a página
+iniciarJogoDesenho();
