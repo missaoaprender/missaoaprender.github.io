@@ -3,6 +3,7 @@
 // ============================================================
 const JOGO_CONFIG = {
     nomeDoJogo: DADOS.animacaoCapa ? DADOS.animacaoCapa.titulo : "Desenho Criativo",
+    instrucaoCapa: DADOS.animacaoCapa ? DADOS.animacaoCapa.instrucaoTexto : "Cria a tua obra de arte!",
     caminhoSons: DADOS.sons ? DADOS.sons.caminho : "",
     caminhoIconsMenu: "../../icons/"
 };
@@ -21,10 +22,279 @@ const somInstrucao = new Audio(DADOS.sons && DADOS.sons.instrucao ? DADOS.sons.i
 
 
 // ============================================================
-// 2. CONFIGURAÇÃO VISUAL RESPONSIVA (TODOS OS DISPOSITIVOS)
+// 2. CONFIGURAÇÃO VISUAL (CAPA ANIMADA + JOGO FULLSCREEN)
 // ============================================================
 const style = document.createElement('style');
 style.innerHTML = `
+    @keyframes cardPop {
+        0% { transform: scale(0.94); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* BOTÕES DA BARRA SUPERIOR */
+    .btn-capa-som {
+        width: clamp(36px, 4.6vmin, 46px);
+        height: clamp(36px, 4.6vmin, 46px);
+        background: rgba(255,255,255,0.95);
+        border: 2px solid #FFFFFF;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.18s ease;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.14);
+        flex-shrink: 0;
+    }
+    .btn-capa-som:hover { transform: scale(1.08); }
+    .btn-capa-som:active { transform: scale(0.92); }
+    .btn-capa-som img { width: 52%; height: 52%; object-fit: contain; }
+
+    .topo-acoes-direita {
+        display: flex;
+        align-items: center;
+        gap: clamp(6px, 0.9vw, 10px);
+    }
+
+    .btn-menu-topo {
+        height: clamp(34px, 4.4vmin, 42px);
+        background: #FFFFFF;
+        color: #262638;
+        border: 2px solid rgba(255,255,255,0.9);
+        padding: 0 clamp(10px, 1.4vw, 16px);
+        border-radius: 20px;
+        font-weight: 800;
+        font-size: clamp(0.75rem, 1vw, 0.9rem);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        transition: transform 0.16s ease, background 0.16s ease;
+        white-space: nowrap;
+    }
+    .btn-menu-topo:hover { transform: scale(1.04); background: #FFF9E6; }
+    .btn-menu-topo:active { transform: scale(0.95); }
+
+    .btn-fechar-topo {
+        width: clamp(34px, 4.4vmin, 42px);
+        height: clamp(34px, 4.4vmin, 42px);
+        background: #FFFFFF;
+        color: #262638;
+        border: 2px solid rgba(255,255,255,0.9);
+        border-radius: 50%;
+        font-weight: 900;
+        font-size: clamp(0.85rem, 1.1vw, 1rem);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        transition: transform 0.16s ease, background 0.16s ease;
+        flex-shrink: 0;
+    }
+    .btn-fechar-topo:hover { transform: scale(1.06); background: #FFF2F2; color: #D91424; }
+    .btn-fechar-topo:active { transform: scale(0.94); }
+
+    /* ============================================================
+       CAPA COM ANIMAÇÃO DE COMO SE JOGA
+       ============================================================ */
+    .capa-jogo-container {
+        width: 100%;
+        height: 100%;
+        flex: 1;
+        min-height: 0;
+        background: #FFFFFF;
+        border: 3px solid #E2D3AB;
+        border-radius: clamp(12px, 1.8vmin, 18px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: clamp(12px, 2.2vmin, 28px) clamp(14px, 3vw, 36px);
+        gap: clamp(8px, 1.5vh, 18px);
+        animation: cardPop 0.3s ease forwards;
+    }
+
+    .capa-cabecalho {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+    }
+
+    .capa-titulo {
+        margin: 0;
+        font-size: clamp(1.45rem, 3.8vw, 2.8rem);
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        line-height: 1.05;
+        text-transform: uppercase;
+        color: #FFD447;
+        -webkit-text-stroke: 2px #B37D00;
+        paint-order: stroke fill;
+        text-shadow: 0 4px 0 #B37D00, 0 6px 12px rgba(0,0,0,0.12);
+    }
+
+    .capa-subtitulo {
+        margin: 0;
+        font-size: clamp(0.85rem, 1.5vw, 1.15rem);
+        font-weight: 800;
+        color: #3E3E59;
+    }
+
+    .palco-como-jogar {
+        flex: 1;
+        width: 100%;
+        max-width: 780px;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(8px, 1.4vh, 14px);
+    }
+
+    .animacao-tutorial-box {
+        position: relative;
+        width: clamp(175px, 34vmin, 290px);
+        height: clamp(175px, 34vmin, 290px);
+        background: #FFFDF7;
+        border: 3px solid #E2D3AB;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 22px rgba(236,166,7,0.16);
+        overflow: hidden;
+    }
+
+    .casa-tutorial-svg {
+        width: 76%;
+        height: 76%;
+        z-index: 2;
+    }
+
+    .traco-casa-animado {
+        stroke: #262638;
+        stroke-width: 3.2;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 460;
+        stroke-dashoffset: 460;
+        animation: animarTracoCasa 6s infinite ease-in-out;
+    }
+
+    .cores-casa-animada {
+        opacity: 0;
+        animation: animarPreenchimentoCasa 6s infinite ease-in-out;
+    }
+
+    .pincel-tutorial {
+        position: absolute;
+        width: clamp(34px, 7vmin, 54px);
+        height: clamp(34px, 7vmin, 54px);
+        object-fit: contain;
+        z-index: 10;
+        pointer-events: none;
+        filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.25));
+        animation: animarPincelTutorial 6s infinite ease-in-out;
+    }
+
+    .legenda-passos {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(6px, 1.2vw, 12px);
+        flex-wrap: wrap;
+        font-size: clamp(0.75rem, 1.2vw, 0.92rem);
+        font-weight: 800;
+        color: #7A5800;
+    }
+
+    .passo-badge {
+        background: #FFF7DC;
+        border: 1.5px solid #E2D3AB;
+        padding: 4px 10px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        animation: destacarPasso 6s infinite ease-in-out;
+    }
+    .passo-badge:nth-child(2) { animation-delay: 2s; }
+    .passo-badge:nth-child(3) { animation-delay: 4s; }
+
+    @keyframes destacarPasso {
+        0%, 28% { background: #ECA607; color: #FFFFFF; border-color: #B37D00; transform: scale(1.04); }
+        33%, 100% { background: #FFF7DC; color: #7A5800; border-color: #E2D3AB; transform: scale(1); }
+    }
+
+    @keyframes animarTracoCasa {
+        0% { stroke-dashoffset: 460; }
+        55% { stroke-dashoffset: 0; }
+        100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes animarPreenchimentoCasa {
+        0%, 55% { opacity: 0; }
+        75%, 95% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+
+    @keyframes animarPincelTutorial {
+        0%   { top: 68%; left: 16%; transform: rotate(-18deg); }
+        18%  { top: 18%; left: 48%; transform: rotate(8deg); }
+        36%  { top: 68%; left: 74%; transform: rotate(22deg); }
+        55%  { top: 76%; left: 45%; transform: rotate(-6deg); }
+        75%  { top: 44%; left: 42%; transform: scale(1.12); }
+        100% { top: 68%; left: 16%; transform: rotate(-18deg); }
+    }
+
+    .capa-barra-inferior {
+        width: 100%;
+        background: #ECA607;
+        border-radius: clamp(12px, 1.8vmin, 18px);
+        padding: clamp(7px, 1.1vmin, 12px) clamp(12px, 2vw, 22px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.14);
+        flex-shrink: 0;
+    }
+
+    .btn-comecar-capa {
+        margin: 0 auto;
+        background: #FFFFFF;
+        color: #219653;
+        border: 3px solid #27AE60;
+        padding: clamp(8px, 1.3vmin, 14px) clamp(26px, 5vw, 54px);
+        border-radius: 999px;
+        font-weight: 900;
+        font-size: clamp(0.95rem, 1.6vw, 1.25rem);
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 0 4px 0 #1E8449, 0 6px 14px rgba(0,0,0,0.14);
+        transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .btn-comecar-capa:hover { transform: translateY(-2px) scale(1.03); background: #F4FFF8; }
+    .btn-comecar-capa:active { transform: translateY(2px); box-shadow: 0 2px 0 #1E8449; }
+
+    .espacador-simetrico {
+        width: clamp(36px, 4.6vmin, 46px);
+        height: clamp(36px, 4.6vmin, 46px);
+        flex-shrink: 0;
+    }
+
+    /* ============================================================
+       ÁREA DO JOGO - COMPUTADOR & TABLET HORIZONTAL
+       ============================================================ */
     .desenho-container {
         display: flex;
         flex-direction: row;
@@ -35,16 +305,15 @@ style.innerHTML = `
         flex: 1;
         min-height: 0;
         min-width: 0;
-        gap: clamp(8px, 1.4vw, 18px);
-        animation: cardPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        gap: clamp(8px, 1.3vw, 16px);
+        animation: cardPop 0.25s ease forwards;
     }
-    @keyframes cardPop { 0% { transform: scale(0.94); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
     .canvas-wrapper {
-        background: white;
+        background: #FFFFFF;
         border: 3px solid #E2D3AB;
         border-radius: clamp(12px, 1.8vmin, 18px);
-        box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        box-shadow: 0 4px 14px rgba(0,0,0,0.06);
         overflow: hidden;
         touch-action: none;
         flex: 1;
@@ -58,22 +327,20 @@ style.innerHTML = `
     }
     canvas { display: block; width: 100%; height: 100%; }
 
-    /* PAINEL LATERAL ADAPTÁVEL (DESKTOP E TABLET HORIZONTAL) */
     .painel-estojo {
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: space-between;
         gap: clamp(8px, 1.2vh, 14px);
-        width: clamp(190px, 21vw, 270px);
+        width: clamp(190px, 21vw, 265px);
         height: 100%;
-        background: rgba(255,255,255,0.96);
-        padding: clamp(8px, 1.3vmin, 16px);
+        background: #FFFFFF;
+        padding: clamp(8px, 1.3vmin, 14px);
         border-radius: clamp(12px, 1.8vmin, 18px);
-        border: 2px solid #E2D3AB;
+        border: 2.5px solid #E2D3AB;
         flex-shrink: 0;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.04);
-        overflow-y: auto;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.05);
     }
 
     .painel-cores-box {
@@ -81,18 +348,18 @@ style.innerHTML = `
         background: #FFFDF7;
         border: 2px solid #E2D3AB;
         border-radius: 14px;
-        padding: clamp(8px, 1.2vmin, 14px) clamp(6px, 1vmin, 10px);
+        padding: clamp(8px, 1.2vmin, 12px);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: clamp(6px, 1vmin, 10px);
+        gap: clamp(6px, 1vh, 10px);
         flex: 1;
         min-height: 0;
     }
 
     .titulo-cores {
-        font-size: clamp(0.72rem, 1.1vw, 0.9rem);
+        font-size: clamp(0.72rem, 1vw, 0.88rem);
         font-weight: 900;
         color: #C2890B;
         letter-spacing: 1px;
@@ -110,19 +377,31 @@ style.innerHTML = `
     }
 
     .lapis-btn {
-        width: clamp(30px, 3.3vw, 46px);
-        height: clamp(30px, 3.3vw, 46px);
+        width: clamp(28px, 3.2vw, 44px);
+        height: clamp(28px, 3.2vw, 44px);
         border-radius: 50%;
-        border: 3px solid white;
+        border: 3px solid #FFFFFF;
         cursor: pointer;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.14);
-        transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
-    .lapis-btn:hover { transform: translateY(-2px) scale(1.08); }
-    .lapis-btn:active, .lapis-btn.ativo {
-        transform: scale(1.16);
+    .lapis-btn:hover { transform: scale(1.08); }
+    .lapis-btn.ativo {
+        transform: scale(1.14);
         border-color: #262638;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.28);
+    }
+
+    .painel-ferramentas-box {
+        width: 100%;
+        background: #FFFDF7;
+        border: 2px solid #E2D3AB;
+        border-radius: 14px;
+        padding: clamp(7px, 1vmin, 11px);
+        display: flex;
+        flex-direction: column;
+        gap: clamp(6px, 0.9vh, 10px);
+        flex-shrink: 0;
     }
 
     .linha-ferramentas {
@@ -130,9 +409,8 @@ style.innerHTML = `
         grid-template-columns: repeat(4, 1fr);
         align-items: center;
         justify-items: center;
-        gap: clamp(5px, 0.8vw, 10px);
+        gap: clamp(4px, 0.7vw, 8px);
         width: 100%;
-        flex-shrink: 0;
     }
 
     .dropdown-container {
@@ -145,33 +423,28 @@ style.innerHTML = `
 
     .lapis-dropdown-btn,
     .btn-ferramenta-img {
-        background: white;
+        background: #FFFFFF;
         border: 2px solid #ECA607;
-        width: clamp(38px, 3.6vw, 52px);
-        height: clamp(38px, 3.6vw, 52px);
-        border-radius: 12px;
+        width: clamp(36px, 3.4vw, 48px);
+        height: clamp(36px, 3.4vw, 48px);
+        border-radius: 11px;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 3px 8px rgba(0,0,0,0.08);
-        transition: transform 0.18s ease, background 0.18s ease;
-        padding: 5px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        transition: transform 0.16s ease, background 0.16s ease;
+        padding: 4px;
     }
     .lapis-dropdown-btn:hover,
     .btn-ferramenta-img:hover { transform: scale(1.06); }
-    .lapis-dropdown-btn:active,
-    .btn-ferramenta-img:active { transform: scale(0.93); }
-
     .lapis-dropdown-btn.ativo {
         background: #FFF9E6;
         border-color: #262638;
-        box-shadow: 0 4px 12px rgba(236,166,7,0.4);
     }
     .btn-ferramenta-img.ativo {
         background: #ECA607;
         border-color: #262638;
-        transform: scale(1.06);
     }
     .lapis-dropdown-btn img,
     .btn-ferramenta-img img {
@@ -186,108 +459,244 @@ style.innerHTML = `
         position: absolute;
         bottom: calc(100% + 8px);
         left: 0;
-        background: white;
-        min-width: 135px;
-        box-shadow: 0 8px 22px rgba(0,0,0,0.18);
+        background: #FFFFFF;
+        min-width: 132px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.18);
         border-radius: 14px;
         border: 2px solid #E2D3AB;
-        z-index: 500;
-        padding: 8px;
+        z-index: 600;
+        padding: 7px;
         flex-direction: column;
-        gap: 6px;
-        animation: popUpDropdown 0.18s ease forwards;
+        gap: 5px;
     }
     .dropdown-content.mostrar { display: flex; }
-    @keyframes popUpDropdown {
-        from { opacity: 0; transform: translateY(8px) scale(0.95); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
-    }
 
     .opcao-traco {
         background: #FFFDF0;
         border: 1.5px solid #ECA607;
-        border-radius: 10px;
-        padding: 7px 10px;
+        border-radius: 9px;
+        padding: 6px 8px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
         cursor: pointer;
         font-weight: 800;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         color: #C2890B;
     }
     .opcao-traco:hover { background: #FFF3CC; }
-    .linha-amostra { display: block; background: #C2890B; border-radius: 4px; width: 46px; }
+    .linha-amostra { display: block; background: #C2890B; border-radius: 4px; width: 42px; }
+
+    .barra-espessuras-rapida {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        width: 100%;
+        padding: 2px 4px;
+        gap: 6px;
+    }
+
+    .ponto-espessura {
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3px;
+        border-radius: 50%;
+        transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .ponto-espessura:hover { transform: scale(1.15); background: #FFF3CC; }
+    .ponto-espessura.ativo { background: #FFF0C2; outline: 2px solid #C2890B; }
+    .ponto-espessura span {
+        display: block;
+        border-radius: 50%;
+        background: #262638;
+    }
 
     .btn-ferramenta-texto {
-        background: #ECA607;
-        color: white;
-        border: 2.5px solid #F4D06F;
-        padding: clamp(10px, 1.4vh, 15px) 14px;
-        border-radius: 16px;
+        background: #27AE60;
+        color: #FFFFFF;
+        border: 2px solid #219653;
+        padding: clamp(9px, 1.3vh, 14px) 14px;
+        border-radius: 14px;
         font-weight: 900;
-        font-size: clamp(0.88rem, 1.2vw, 1.1rem);
+        font-size: clamp(0.85rem, 1.15vw, 1.05rem);
         cursor: pointer;
-        box-shadow: 0 4px 12px rgba(236,166,7,0.35);
-        transition: transform 0.18s ease, background 0.18s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        width: 100%;
-        text-transform: uppercase;
-        flex-shrink: 0;
-    }
-    .btn-ferramenta-texto:hover { transform: translateY(-2px); background: #d99605; }
-    .btn-ferramenta-texto:active { transform: scale(0.96); }
-
-    /* BOTÕES DA BARRA DE TOPO */
-    .btn-capa-som {
-        width: clamp(38px, 5vmin, 48px);
-        height: clamp(38px, 5vmin, 48px);
-        background: rgba(255,255,255,0.92);
-        border: 2px solid #FFFFFF;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: transform 0.18s ease;
-        box-shadow: 0 3px 10px rgba(0,0,0,0.12);
-        flex-shrink: 0;
-    }
-    .btn-capa-som:hover { transform: scale(1.08); }
-    .btn-capa-som:active { transform: scale(0.92); }
-    .btn-capa-som img { width: 52%; height: 52%; object-fit: contain; }
-
-    .topo-acoes-direita {
-        display: flex;
-        align-items: center;
-        gap: clamp(6px, 1vw, 12px);
-    }
-
-    .btn-menu-topo {
-        height: clamp(38px, 5vmin, 48px);
-        background: white;
-        color: #C2890B;
-        border: 2px solid #E2D3AB;
-        padding: 0 clamp(12px, 1.8vw, 20px);
-        border-radius: 24px;
-        font-weight: 900;
-        font-size: clamp(0.8rem, 1.1vw, 0.98rem);
-        cursor: pointer;
+        box-shadow: 0 4px 0 #1E8449, 0 6px 12px rgba(39,174,96,0.28);
+        transition: transform 0.16s ease, background 0.16s ease;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
-        box-shadow: 0 3px 8px rgba(0,0,0,0.08);
-        transition: transform 0.18s ease, background 0.18s ease;
+        width: 100%;
+        text-transform: uppercase;
+        flex-shrink: 0;
     }
-    .btn-menu-topo:hover { transform: scale(1.04); background: #FFF9E6; }
-    .btn-menu-topo:active { transform: scale(0.95); }
+    .btn-ferramenta-texto:hover { transform: translateY(-1px); background: #2ECC71; }
+    .btn-ferramenta-texto:active { transform: translateY(2px); box-shadow: 0 2px 0 #1E8449; }
 
-    /* ECRÃ DE VITÓRIA / CONCLUSÃO */
+    /* ============================================================
+       TABLET HORIZONTAL (PAINEL INFERIOR COM CORES + FERRAMENTAS + PRONTO)
+       ============================================================ */
+    @media (min-width: 821px) and (max-width: 1180px) and (orientation: landscape) {
+        .desenho-container {
+            flex-direction: column;
+            gap: 8px;
+        }
+        .painel-estojo {
+            width: 100%;
+            height: auto;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            gap: 10px;
+        }
+        .painel-cores-box {
+            flex: 1;
+            flex-direction: row;
+            padding: 6px 10px;
+        }
+        .titulo-cores { display: none; }
+        .grid-cores {
+            grid-template-columns: repeat(12, 1fr);
+            gap: 5px;
+        }
+        .lapis-btn {
+            width: 28px;
+            height: 28px;
+            border-width: 2px;
+        }
+        .painel-ferramentas-box {
+            width: auto;
+            flex-direction: row;
+            align-items: center;
+            padding: 6px 8px;
+            gap: 8px;
+        }
+        .linha-ferramentas {
+            width: auto;
+            grid-template-columns: repeat(4, 38px);
+            gap: 6px;
+        }
+        .lapis-dropdown-btn,
+        .btn-ferramenta-img {
+            width: 36px;
+            height: 36px;
+        }
+        .barra-espessuras-rapida {
+            width: auto;
+            gap: 6px;
+        }
+        .btn-ferramenta-texto {
+            width: auto;
+            padding: 10px 18px;
+            white-space: nowrap;
+        }
+    }
+
+    /* ============================================================
+       TABLET VERTICAL & TELEMÓVEL VERTICAL (PORTRAIT)
+       ============================================================ */
+    @media (max-width: 820px) and (orientation: portrait), (max-width: 640px) {
+        .desenho-container {
+            flex-direction: column;
+            gap: 8px;
+        }
+        .canvas-wrapper {
+            flex: 1;
+            min-height: 0;
+        }
+        .painel-estojo {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            flex-direction: column;
+            padding: 8px;
+            gap: 7px;
+        }
+        .painel-cores-box {
+            padding: 7px 8px;
+            flex: none;
+        }
+        .titulo-cores { display: none; }
+        .grid-cores {
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+        }
+        .lapis-btn {
+            width: clamp(28px, 7.2vw, 38px);
+            height: clamp(28px, 7.2vw, 38px);
+            border-width: 2px;
+        }
+        .painel-ferramentas-box {
+            padding: 7px 8px;
+            gap: 7px;
+        }
+        .linha-ferramentas {
+            grid-template-columns: repeat(4, 1fr) auto;
+            gap: 6px;
+        }
+        .lapis-dropdown-btn,
+        .btn-ferramenta-img {
+            width: clamp(36px, 9vw, 44px);
+            height: clamp(36px, 9vw, 44px);
+        }
+        .btn-ferramenta-texto {
+            width: auto;
+            padding: 9px 14px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+        .capa-titulo {
+            font-size: clamp(1.3rem, 6.2vw, 2.1rem);
+        }
+    }
+
+    /* ============================================================
+       TELEMÓVEL HORIZONTAL (LANDSCAPE BAIXO)
+       ============================================================ */
+    @media (max-height: 500px) and (orientation: landscape) {
+        .painel-estojo {
+            width: 205px;
+            padding: 6px 8px;
+            gap: 6px;
+        }
+        .titulo-cores { display: none; }
+        .painel-cores-box { padding: 5px; }
+        .grid-cores {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+        }
+        .lapis-btn {
+            width: 24px;
+            height: 24px;
+            border-width: 2px;
+        }
+        .painel-ferramentas-box { padding: 5px 6px; gap: 5px; }
+        .lapis-dropdown-btn,
+        .btn-ferramenta-img {
+            width: 32px;
+            height: 32px;
+        }
+        .barra-espessuras-rapida { display: none; }
+        .btn-ferramenta-texto {
+            padding: 6px 10px;
+            font-size: 0.78rem;
+        }
+        .animacao-tutorial-box {
+            width: 145px;
+            height: 145px;
+        }
+        .legenda-passos { display: none; }
+    }
+
+    /* ============================================================
+       ECRÃ DE CONCLUSÃO / VITÓRIA
+       ============================================================ */
     #round-feedback {
         position: fixed;
         inset: 0;
@@ -296,15 +705,13 @@ style.innerHTML = `
         height: 100dvh;
         background: rgba(255, 255, 255, 0.97);
         backdrop-filter: blur(8px);
-        z-index: 1500;
+        z-index: 2000;
         display: none;
         flex-direction: column;
         align-items: center;
         justify-content: space-between;
         padding: clamp(14px, 2vmin, 24px);
-        animation: fadeInFeedback 0.25s ease forwards;
     }
-    @keyframes fadeInFeedback { from { opacity: 0; } to { opacity: 1; } }
 
     .feedback-bottom-bar {
         width: 100%;
@@ -327,14 +734,14 @@ style.innerHTML = `
         margin: auto 0;
     }
     .vitoria-card img {
-        width: clamp(120px, 24vmin, 190px);
-        height: clamp(120px, 24vmin, 190px);
+        width: clamp(115px, 22vmin, 185px);
+        height: clamp(115px, 22vmin, 185px);
         object-fit: contain;
         filter: drop-shadow(0 6px 12px rgba(0,0,0,0.15));
     }
     .vitoria-card h1 {
         color: #C2890B;
-        font-size: clamp(1.25rem, 3.2vw, 1.8rem);
+        font-size: clamp(1.2rem, 3vw, 1.75rem);
         font-weight: 900;
         margin: 0;
         text-transform: uppercase;
@@ -343,7 +750,7 @@ style.innerHTML = `
         color: #555;
         font-weight: 800;
         margin: 0;
-        font-size: clamp(0.85rem, 1.8vw, 1.05rem);
+        font-size: clamp(0.85rem, 1.7vw, 1.05rem);
     }
 
     .vitoria-botoes {
@@ -358,127 +765,115 @@ style.innerHTML = `
 
     .btn-final-roxo,
     .btn-final-branco {
-        padding: clamp(12px, 1.6vh, 16px) 20px;
+        padding: clamp(11px, 1.5vh, 15px) 20px;
         border-radius: 25px;
         font-weight: 900;
-        font-size: clamp(0.9rem, 1.5vw, 1.05rem);
+        font-size: clamp(0.88rem, 1.4vw, 1.05rem);
         cursor: pointer;
         flex: 1 1 160px;
         text-align: center;
-        transition: transform 0.18s ease;
+        transition: transform 0.16s ease;
     }
     .btn-final-roxo {
-        background: #ECA607;
-        color: white;
+        background: #27AE60;
+        color: #FFFFFF;
         border: none;
-        box-shadow: 0 6px 18px rgba(236,166,7,0.35);
+        box-shadow: 0 5px 14px rgba(39,174,96,0.32);
     }
     .btn-final-branco {
-        background: white;
+        background: #FFFFFF;
         color: #C2890B;
         border: 2px solid #ECA607;
-        box-shadow: 0 6px 15px rgba(0,0,0,0.08);
-    }
-    .btn-final-roxo:hover,
-    .btn-final-branco:hover { transform: translateY(-2px) scale(1.02); }
-
-    /* ============================================================
-       RESPONSIVIDADE: TELEMÓVEIS E TABLETS EM MODO VERTICAL (PORTRAIT)
-       ============================================================ */
-    @media (max-width: 820px) and (orientation: portrait), (max-width: 640px) {
-        .desenho-container {
-            flex-direction: column;
-            gap: 8px;
-        }
-        .canvas-wrapper {
-            flex: 1;
-            min-height: 45vh;
-        }
-        .painel-estojo {
-            width: 100%;
-            max-width: 100%;
-            height: auto;
-            flex-direction: column;
-            padding: 8px 10px;
-            gap: 8px;
-            overflow: visible;
-        }
-        .painel-cores-box {
-            padding: 6px 8px;
-            gap: 6px;
-        }
-        .titulo-cores {
-            display: none;
-        }
-        .grid-cores {
-            grid-template-columns: repeat(6, 1fr);
-            gap: 6px;
-        }
-        .lapis-btn {
-            width: clamp(28px, 7.5vw, 38px);
-            height: clamp(28px, 7.5vw, 38px);
-        }
-        .painel-rodape-acoes {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            width: 100%;
-        }
-        .linha-ferramentas {
-            flex: 1;
-            gap: 6px;
-        }
-        .lapis-dropdown-btn,
-        .btn-ferramenta-img {
-            width: 40px;
-            height: 40px;
-        }
-        .btn-ferramenta-texto {
-            width: auto;
-            padding: 10px 16px;
-            font-size: 0.85rem;
-            white-space: nowrap;
-        }
-    }
-
-    /* ============================================================
-       RESPONSIVIDADE: TELEMÓVEIS EM MODO HORIZONTAL (LANDSCAPE BAIXO)
-       ============================================================ */
-    @media (max-height: 500px) and (orientation: landscape) {
-        .painel-estojo {
-            width: 210px;
-            padding: 6px 8px;
-            gap: 6px;
-        }
-        .titulo-cores { display: none; }
-        .painel-cores-box { padding: 6px; }
-        .grid-cores {
-            grid-template-columns: repeat(4, 1fr);
-            gap: 5px;
-        }
-        .lapis-btn {
-            width: 26px;
-            height: 26px;
-            border-width: 2px;
-        }
-        .lapis-dropdown-btn,
-        .btn-ferramenta-img {
-            width: 34px;
-            height: 34px;
-        }
-        .btn-ferramenta-texto {
-            padding: 7px 10px;
-            font-size: 0.8rem;
-        }
+        box-shadow: 0 5px 12px rgba(0,0,0,0.08);
     }
 `;
 document.head.appendChild(style);
 
 
 // ============================================================
-// 3. SOM E MENU DE NAVEGAÇÃO
+// 3. CAPA ANIMADA DE COMO SE JOGA + NAVEGAÇÃO
 // ============================================================
+function mostrarCapa() {
+    if (!document.getElementById('round-feedback')) {
+        const feedback = document.createElement('div');
+        feedback.id = 'round-feedback';
+        document.body.appendChild(feedback);
+    }
+    const feedbackEl = document.getElementById('round-feedback');
+    if (feedbackEl) feedbackEl.style.display = 'none';
+
+    const slotTopo = document.getElementById('slot-topo');
+    const slotFundo = document.getElementById('slot-fundo');
+    const area = document.getElementById('contentor-jogo');
+
+    if (slotTopo) {
+        slotTopo.className = "barra-jogo-topo";
+        slotTopo.innerHTML = `
+            <button class="btn-capa-som" onclick="tocarSomInstrucao()" title="Ouvir instrução">
+                <img src="${DADOS.icons.som}" alt="Som">
+            </button>
+            <div class="topo-acoes-direita">
+                <button class="btn-menu-topo" id="btnAbrirMenu" onclick="alternarMenuAcordeao(event)" title="Menu">
+                    <i class="fas fa-bars"></i> Menu
+                </button>
+                <button class="btn-fechar-topo" onclick="voltarPaginaAnterior()" title="Sair">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+        `;
+    }
+
+    if (area) {
+        area.innerHTML = `
+            <div class="capa-jogo-container">
+                <div class="capa-cabecalho">
+                    <h1 class="capa-titulo">${JOGO_CONFIG.nomeDoJogo}</h1>
+                    <p class="capa-subtitulo">${JOGO_CONFIG.instrucaoCapa}</p>
+                </div>
+
+                <div class="palco-como-jogar">
+                    <div class="animacao-tutorial-box">
+                        <img src="${DADOS.icons.pincel}" alt="Pincel" class="pincel-tutorial">
+                        <svg class="casa-tutorial-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <g class="cores-casa-animada">
+                                <rect x="26" y="46" width="48" height="43" fill="#ffeb00" />
+                                <polygon points="17,45 50,17 83,45" fill="#d91424" />
+                                <rect x="42" y="65" width="16" height="24" fill="#9c4820" />
+                                <rect x="33" y="52" width="12" height="12" fill="#009fe3" />
+                                <rect x="55" y="52" width="12" height="12" fill="#009fe3" />
+                            </g>
+                            <rect class="traco-casa-animado" x="25" y="45" width="50" height="45" rx="2" />
+                            <polygon class="traco-casa-animado" points="15,45 50,15 85,45" />
+                            <rect class="traco-casa-animado" x="42" y="65" width="16" height="25" rx="1" />
+                            <rect class="traco-casa-animado" x="33" y="52" width="12" height="12" rx="1" />
+                            <rect class="traco-casa-animado" x="55" y="52" width="12" height="12" rx="1" />
+                        </svg>
+                    </div>
+
+                    <div class="legenda-passos">
+                        <span class="passo-badge"><i class="fas fa-palette"></i> 1. Escolhe a cor</span>
+                        <span class="passo-badge"><i class="fas fa-pencil"></i> 2. Desenha ou pinta</span>
+                        <span class="passo-badge"><i class="fas fa-check"></i> 3. Carrega em Pronto!</span>
+                    </div>
+                </div>
+
+                <div class="capa-barra-inferior">
+                    <div class="espacador-simetrico"></div>
+                    <button class="btn-comecar-capa" onclick="iniciarJogoDesenho()">COMEÇAR</button>
+                    <button class="btn-capa-som" onclick="tocarSomInstrucao()" title="Ouvir instrução">
+                        <img src="${DADOS.icons.som}" alt="Som">
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    if (slotFundo) {
+        slotFundo.className = "barrita-fundo-cartao";
+        slotFundo.innerHTML = "";
+    }
+}
+
 function tocarSomInstrucao() {
     if (somClique.src) somClique.play().catch(()=>{});
     somInstrucao.currentTime = 0;
@@ -489,9 +884,7 @@ function alternarMenuAcordeao(e) {
     if (e) e.stopPropagation();
     if (somClique.src) somClique.play().catch(()=>{});
     const menu = document.getElementById('menu-acordeao');
-    if (menu) {
-        menu.classList.toggle('aberto');
-    }
+    if (menu) menu.classList.toggle('aberto');
 }
 
 function voltarPaginaAnterior() {
@@ -542,11 +935,7 @@ function atualizarCursorPincel() {
 }
 
 function iniciarJogoDesenho() {
-    if (!document.getElementById('round-feedback')) {
-        const feedback = document.createElement('div');
-        feedback.id = 'round-feedback';
-        document.body.appendChild(feedback);
-    }
+    if (somClique.src) somClique.play().catch(()=>{});
 
     const slotTopo = document.getElementById('slot-topo');
     const slotFundo = document.getElementById('slot-fundo');
@@ -567,6 +956,9 @@ function iniciarJogoDesenho() {
                 <button class="btn-menu-topo" id="btnAbrirMenu" onclick="alternarMenuAcordeao(event)" title="Menu">
                     <i class="fas fa-bars"></i> Menu
                 </button>
+                <button class="btn-fechar-topo" onclick="mostrarCapa()" title="Voltar à capa">
+                    <i class="fas fa-xmark"></i>
+                </button>
             </div>
         `;
     }
@@ -580,14 +972,14 @@ function iniciarJogoDesenho() {
 
                 <div class="painel-estojo">
                     <div class="painel-cores-box">
-                        <span class="titulo-cores">Cores</span>
+                        <span class="titulo-cores">CORES</span>
                         <div class="grid-cores">
                             <div class="lapis-btn ativo" style="background:#000000;" onclick="mudarCor('#000000', this)" title="Preto"></div>
                             <div class="lapis-btn" style="background:#fbb1bd;" onclick="mudarCor('#fbb1bd', this)" title="Rosa Claro"></div>
                             <div class="lapis-btn" style="background:#f272a1;" onclick="mudarCor('#f272a1', this)" title="Rosa Chiclete"></div>
                             <div class="lapis-btn" style="background:#d91424;" onclick="mudarCor('#d91424', this)" title="Vermelho"></div>
                             <div class="lapis-btn" style="background:#f37022;" onclick="mudarCor('#f37022', this)" title="Laranja"></div>
-                            <div class="lapis-btn" style="background:#ffeb00;" onclick="mudarCor('#ffeb00', this)" title="Amarelo Canário"></div>
+                            <div class="lapis-btn" style="background:#ffeb00;" onclick="mudarCor('#ffeb00', this)" title="Amarelo"></div>
                             <div class="lapis-btn" style="background:#23aa45;" onclick="mudarCor('#23aa45', this)" title="Verde"></div>
                             <div class="lapis-btn" style="background:#0a683e;" onclick="mudarCor('#0a683e', this)" title="Verde Escuro"></div>
                             <div class="lapis-btn" style="background:#009fe3;" onclick="mudarCor('#009fe3', this)" title="Azul Claro"></div>
@@ -597,22 +989,22 @@ function iniciarJogoDesenho() {
                         </div>
                     </div>
 
-                    <div class="painel-rodape-acoes" style="width:100%; display:flex; flex-direction:column; gap:10px;">
+                    <div class="painel-ferramentas-box">
                         <div class="linha-ferramentas">
                             <div class="dropdown-container">
                                 <div class="lapis-dropdown-btn ativo" id="btnMenuGrossura" onclick="toggleDropdownGrossura(event)" title="Escolher Traço">
                                     <img src="../../icons/lapiscolorir.png" alt="Lápis Traço" style="filter: drop-shadow(0 0 0 ${corAtual});">
                                 </div>
                                 <div class="dropdown-content" id="dropdownGrossura">
-                                    <div class="opcao-traco" onclick="selecionarTraco(4, this)">
+                                    <div class="opcao-traco" onclick="selecionarTraco(4, 0)">
                                         <span>Fino</span>
                                         <span class="linha-amostra" style="height: 3px;"></span>
                                     </div>
-                                    <div class="opcao-traco" onclick="selecionarTraco(10, this)">
+                                    <div class="opcao-traco" onclick="selecionarTraco(10, 1)">
                                         <span>Médio</span>
                                         <span class="linha-amostra" style="height: 6px;"></span>
                                     </div>
-                                    <div class="opcao-traco" onclick="selecionarTraco(18, this)">
+                                    <div class="opcao-traco" onclick="selecionarTraco(18, 2)">
                                         <span>Grosso</span>
                                         <span class="linha-amostra" style="height: 10px;"></span>
                                     </div>
@@ -628,12 +1020,28 @@ function iniciarJogoDesenho() {
                             <div class="btn-ferramenta-img" id="btnAnular" onclick="anularUltimaAcao()" title="Anular">
                                 <img src="../../icons/anular.png" alt="Anular">
                             </div>
+
+                            <button class="btn-ferramenta-texto btn-pronto-mobile" style="display:none;" onclick="concluirDesenho()">
+                                <i class="fas fa-check"></i> PRONTO!
+                            </button>
                         </div>
 
-                        <button class="btn-ferramenta-texto" onclick="concluirDesenho()">
-                            <i class="fas fa-check"></i> Pronto!
-                        </button>
+                        <div class="barra-espessuras-rapida" aria-label="Espessura do traço">
+                            <button type="button" class="ponto-espessura" onclick="selecionarTraco(4, 0)" title="Traço fino">
+                                <span style="width: 7px; height: 7px;"></span>
+                            </button>
+                            <button type="button" class="ponto-espessura ativo" onclick="selecionarTraco(10, 1)" title="Traço médio">
+                                <span style="width: 12px; height: 12px;"></span>
+                            </button>
+                            <button type="button" class="ponto-espessura" onclick="selecionarTraco(18, 2)" title="Traço grosso">
+                                <span style="width: 18px; height: 18px;"></span>
+                            </button>
+                        </div>
                     </div>
+
+                    <button class="btn-ferramenta-texto btn-pronto-desktop" onclick="concluirDesenho()">
+                        <i class="fas fa-check"></i> PRONTO!
+                    </button>
                 </div>
             </div>
         `;
@@ -644,8 +1052,7 @@ function iniciarJogoDesenho() {
         slotFundo.innerHTML = "";
     }
 
-    // Adapta layout do rodapé de ações no mobile portrait
-    ajustarLayoutMobile();
+    sincronizarBotoesPronto();
 
     document.addEventListener("click", (event) => {
         if (!event.target.closest('.dropdown-container')) {
@@ -663,11 +1070,12 @@ function iniciarJogoDesenho() {
     requestAnimationFrame(() => configurarCanvas(true));
 }
 
-function ajustarLayoutMobile() {
-    const rodapeAcoes = document.querySelector('.painel-rodape-acoes');
-    if (!rodapeAcoes) return;
+function sincronizarBotoesPronto() {
     const isMobilePortrait = window.matchMedia("(max-width: 820px) and (orientation: portrait), (max-width: 640px)").matches;
-    rodapeAcoes.style.flexDirection = isMobilePortrait ? "row" : "column";
+    const btnDesktop = document.querySelector('.btn-pronto-desktop');
+    const btnMobile = document.querySelector('.btn-pronto-mobile');
+    if (btnDesktop) btnDesktop.style.display = isMobilePortrait ? "none" : "flex";
+    if (btnMobile) btnMobile.style.display = isMobilePortrait ? "flex" : "none";
 }
 
 function limparTelaDesenho() {
@@ -685,7 +1093,7 @@ function toggleDropdownGrossura(e) {
     if (drop) drop.classList.toggle('mostrar');
 }
 
-function selecionarTraco(tamanho) {
+function selecionarTraco(tamanho, indicePonto = 1) {
     if (somClique.src) somClique.play().catch(()=>{});
     tamanhoPincel = tamanho;
     if (ctx) ctx.lineWidth = tamanhoPincel;
@@ -693,10 +1101,17 @@ function selecionarTraco(tamanho) {
     const drop = document.getElementById('dropdownGrossura');
     if (drop) drop.classList.remove('mostrar');
 
+    document.querySelectorAll('.ponto-espessura').forEach((p, idx) => {
+        p.classList.toggle('ativo', idx === indicePonto);
+    });
+
     ferramentaAtual = 'lapis';
-    document.getElementById('btnBorracha').classList.remove('ativo');
-    document.getElementById('btnBalde').classList.remove('ativo');
-    document.getElementById('btnMenuGrossura').classList.add('ativo');
+    const btnBorracha = document.getElementById('btnBorracha');
+    const btnBalde = document.getElementById('btnBalde');
+    const btnMenuGrossura = document.getElementById('btnMenuGrossura');
+    if (btnBorracha) btnBorracha.classList.remove('ativo');
+    if (btnBalde) btnBalde.classList.remove('ativo');
+    if (btnMenuGrossura) btnMenuGrossura.classList.add('ativo');
     atualizarCursorPincel();
 }
 
@@ -797,7 +1212,7 @@ function configurarCanvas(inicial = false) {
 
 let resizeTimer = null;
 window.addEventListener('resize', () => {
-    ajustarLayoutMobile();
+    sincronizarBotoesPronto();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
         if (document.getElementById('paintCanvas')) {
@@ -990,5 +1405,5 @@ function concluirDesenho() {
     }
 }
 
-// Inicia imediatamente o jogo em ecrã inteiro ao abrir a página
-iniciarJogoDesenho();
+// Abre logo a capa animada em ecrã inteiro ao carregar o ficheiro
+mostrarCapa();
